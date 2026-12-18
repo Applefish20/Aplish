@@ -1171,3 +1171,15 @@ html.custom-font body { font-weight: 400; }
   .voxel-stage { height: 48vh; min-height: 280px; }
   .preview-head { align-items: flex-start; }
 }
+/* 种子地图（MinecraftSearch 内嵌 / 外链） */
+.seedmap-controls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.seedmap-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11px; color: var(--text-dim); }
+.seedmap-field .input, .seedmap-field .select { width: 100% !important; height: 34px !important; padding: 0 9px !important; font-size: 12px !important; border-radius: 9px !important; }
+.seedmap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; }
+.seedmap-frame { height: min(58vh, 560px); min-height: 360px; margin-top: 8px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #07101e; display: flex; align-items: center; justify-content: center; }
+.seedmap-webview { width: 100%; height: 100%; display: flex; border: 0; background: #0b1220; }
+@media (max-width: 760px) {
+  .seedmap-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seedmap-frame { height: 58vh; min-height: 300px; }
+}
+.seedmap-frame.browser-fallback { height: auto; min-height: 96px; }

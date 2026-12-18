@@ -1,7 +1,7 @@
 {
   "version": "4.1.2",
   "url": "https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-win64-full.zip",
-  "sha256": "bac827328cefdd91ffe0ac366d1f23af341bc6803f948be35aee503996f1c791",
+  "sha256": "3356fe938ac6138c7bc1fb2907506792a35030199f52842ab4ec01761d10d5cc",
   "published": "2026-12-18",
-  "notes": "Aplish Launcher 4.1.2：地图新增 2D 地形 + 3D 浮雕预览；投影新增 2D 俯视 + 可旋转 3D 立体预览；还原默认恢复双原始；修复字体溢出与主动关闭游戏误报错。"
+  "notes": "Aplish Launcher 4.1.2：地图/投影 2D + 3D 预览；新增 MinecraftSearch 种子地图（桌面内嵌 WebView）；还原默认恢复双原始；修复字体溢出与主动关闭游戏误报错。"
 }

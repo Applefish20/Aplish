@@ -232,8 +232,9 @@ function createWindow(url) {
   });
   Menu.setApplicationMenu(null);
   log('window created, loading ' + url);
+  const allowedWebview = /^https:\/\/(y\.qq\.com|music\.163\.com|www\.kugou\.com|www\.kuwo\.cn|music\.migu\.cn|open\.spotify\.com|music\.apple\.com|music\.youtube\.com|minecraftsearch\.com)\//i;
   win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
-    const allowed = /^https:\/\/(y\.qq\.com|music\.163\.com|www\.kugou\.com|www\.kuwo\.cn|music\.migu\.cn|open\.spotify\.com|music\.apple\.com|music\.youtube\.com)\//i.test(String(params.src || ''));
+    const allowed = allowedWebview.test(String(params.src || ''));
     if (!allowed) { event.preventDefault(); return; }
     // 网页播放器运行在没有 Node、没有 preload 的沙箱子进程里。
     delete webPreferences.preload;
@@ -241,6 +242,22 @@ function createWindow(url) {
     webPreferences.contextIsolation = true;
     webPreferences.sandbox = true;
     webPreferences.backgroundThrottling = false;
+  });
+  win.webContents.on('did-attach-webview', (event, guest) => {
+    try {
+      guest.setWindowOpenHandler(({ url: target }) => {
+        if (/^https?:\/\//i.test(target)) shell.openExternal(target).catch(() => {});
+        return { action: 'deny' };
+      });
+      // 只约束内嵌的 MinecraftSearch 种子地图：站外链接交给默认浏览器；音乐 WebView 的登录跳转保持原样。
+      guest.on('will-navigate', (e, target) => {
+        if (!/minecraftsearch\.com/i.test(String(guest.getURL() || ''))) return;
+        if (!/^https:\/\/([a-z0-9-]+\.)*minecraftsearch\.com\//i.test(target)) {
+          e.preventDefault();
+          if (/^https?:\/\//i.test(target)) shell.openExternal(target).catch(() => {});
+        }
+      });
+    } catch { /* ignore */ }
   });
   win.loadURL(url).catch((e) => log('loadURL failed: ' + e.message));
 

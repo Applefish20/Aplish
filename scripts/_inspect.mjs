@@ -1,0 +1,13 @@
+﻿const target = await fetch('http://127.0.0.1:9222/json/new?about:blank', { method: 'PUT' }).then(r=>r.json());
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+let id=0; const pending=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data); if(!m.id)return; const p=pending.get(m.id); if(p){pending.delete(m.id); m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(method,params={})=>new Promise((resolve,reject)=>{const i=++id;pending.set(i,{resolve,reject});ws.send(JSON.stringify({id:i,method,params}));});
+await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:1320,height:860,deviceScaleFactor:1,mobile:false});
+await send('Page.navigate',{url:process.argv[2]});
+await new Promise(r=>setTimeout(r,6000));
+const res=await send('Runtime.evaluate',{expression:`(async()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('直接开始'));if(b)b.click();await new Promise(r=>setTimeout(r,700));const t=[...document.querySelectorAll('.settings-menu button')].find(x=>x.textContent.includes('个性化'));if(t)t.click();await new Promise(r=>setTimeout(r,500));const v=document.querySelector('.viewport');v.scrollTop=600;await new Promise(r=>setTimeout(r,300));const m=document.querySelector('.settings-menu');const cs=getComputedStyle(m);const l=document.querySelector('.settings-layout');return {position:cs.position,top:cs.top,menuTop:m.getBoundingClientRect().top,menuH:m.offsetHeight,viewportTop:v.getBoundingClientRect().top,scrollTop:v.scrollTop,scrollH:v.scrollHeight,clientH:v.clientHeight,layoutH:l.offsetHeight,layoutPos:getComputedStyle(l).position,align:getComputedStyle(l).alignItems};})()`,returnByValue:true,awaitPromise:true});
+console.log(JSON.stringify(res.result.value,null,2));
+await fetch(`http://127.0.0.1:9222/json/close/${target.id}`); ws.close(); process.exit(0);

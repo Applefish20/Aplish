@@ -10,6 +10,17 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ---
 
+## 正式发布宣传片
+
+[![Aplish Launcher 4.1.2 正式发布](docs/renders/release-poster.webp)](https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-Official-Release.mp4)
+
+**《Aplish Launcher 4.1.2 · 正式发布》** · 1920×1080 · 30 fps · 1 分 40 秒  
+[观看 / 下载 MP4](https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-Official-Release.mp4)
+
+原创合成配乐与实机界面剪辑；无第三方版权音乐素材。
+
+---
+
 ## 界面预览
 
 | | |

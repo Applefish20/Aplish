@@ -9,6 +9,7 @@ import {
 import { iconForInstance, coverForInstance, isCutoutIcon } from '../versionicons.js';
 import { modDisplayName, zhModName } from '../modnames.mjs';
 import { icon } from '../icons.js';
+import { buildTerrainMesh, createVoxelViewer } from '../voxel3d.js';
 
 let unsub = null;
 let view = null;
@@ -548,46 +549,113 @@ async function openSaveBackups(inst, world) {
 }
 
 async function openSaveMap(inst, world) {
-  const host = h('div', { class: 'save-map-wrap' }, h('div', { class: 'hint' }, '正在读取已保存区块范围…'));
-  modal({ title: `地图预览 · ${world.name}`, wide: true, body: host, actions: [{ label: '关闭', kind: 'primary' }] });
+  let viewer = null;
+  const host = h('div', { class: 'save-map-wrap' }, h('div', { class: 'hint' }, '正在读取存档地形…'));
+  modal({
+    title: `地图预览 · ${world.name}`, wide: true, body: host, actions: [{ label: '关闭', kind: 'primary' }],
+    onClose: () => { try { viewer?.dispose?.(); } catch { /* ignore */ } viewer = null; },
+  });
   try {
     const r = await api(`/api/instances/${encodeURIComponent(inst.id)}/saves/${encodeURIComponent(world.world)}/map`);
     const dims = r.dimensions || [];
-    if (!dims.length) { host.replaceChildren(h('div', { class: 'hint' }, '这个存档还没有可读取的 region 文件。')); return; }
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1962f5';
-    const blocks = dims.map((dim) => {
-      const xs = dim.regions.map((g) => g.x); const zs = dim.regions.map((g) => g.z);
-      const minX = Math.min(...xs); const maxX = Math.max(...xs);
-      const minZ = Math.min(...zs); const maxZ = Math.max(...zs);
-      const cols = maxX - minX + 1; const rows = maxZ - minZ + 1;
-      const cell = Math.max(8, Math.min(34, Math.floor(680 / Math.max(cols, rows))));
-      const pad = 16;
-      const canvas = h('canvas', { width: cols * cell + pad * 2, height: rows * cell + pad * 2, class: 'save-map-canvas' });
-      const g = canvas.getContext('2d');
-      g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(0, 0, canvas.width, canvas.height);
-      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1;
-      for (let cx = 0; cx <= cols; cx++) { g.beginPath(); g.moveTo(pad + cx * cell, pad); g.lineTo(pad + cx * cell, pad + rows * cell); g.stroke(); }
-      for (let cz = 0; cz <= rows; cz++) { g.beginPath(); g.moveTo(pad, pad + cz * cell); g.lineTo(pad + cols * cell, pad + cz * cell); g.stroke(); }
-      let totalChunks = 0;
-      for (const reg of dim.regions) {
-        totalChunks += reg.chunks;
-        const alpha = .22 + .72 * Math.min(1, reg.chunks / 1024);
-        g.fillStyle = accent.startsWith('#') ? accent + Math.round(alpha * 255).toString(16).padStart(2, '0') : accent;
-        g.fillRect(pad + (reg.x - minX) * cell + 1, pad + (reg.z - minZ) * cell + 1, cell - 2, cell - 2);
+    const terrain = r.terrain;
+    if (!terrain) {
+      const rows = dims.map((dim) => h('div', { class: 'preview-dim-row' }, [
+        h('strong', {}, dim.name),
+        h('span', { class: 'hint' }, `${dim.regions.length} 个 region · ${dim.regions.reduce((n, g) => n + g.chunks, 0)} 个已保存区块`),
+      ]));
+      host.replaceChildren(
+        h('div', { class: 'callout info' }, '这个存档还没有可读取的区块地形数据（可能只有 region 文件头、区块为空，或存档版本格式暂不支持）。'),
+        rows.length ? h('div', { class: 'preview-dim-list' }, rows) : h('div', { class: 'hint' }, '这个存档还没有可读取的 region 文件。'),
+      );
+      return;
+    }
+    const W = Number(terrain.width) || 0, H = Number(terrain.height) || 0;
+    const heights = terrain.heights || [];
+    const colors = terrain.colors || [];
+    const palette = terrain.palette || [];
+    const cell = Math.max(2, Math.floor(680 / Math.max(W, H)));
+    const canvas2d = h('canvas', { class: 'save-map-canvas terrain-map-canvas', 'aria-label': `${world.name} 的 2D 地形预览` });
+    canvas2d.width = Math.max(1, W * cell);
+    canvas2d.height = Math.max(1, H * cell);
+    const g = canvas2d.getContext('2d');
+    g.fillStyle = '#0a111e';
+    g.fillRect(0, 0, canvas2d.width, canvas2d.height);
+    const hexRgb = (hex) => {
+      const n = parseInt(String(hex || '#777').replace('#', ''), 16);
+      return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [110, 120, 140];
+    };
+    for (let z = 0; z < H; z++) {
+      for (let x = 0; x < W; x++) {
+        const idx = z * W + x;
+        const h = heights[idx];
+        if (h < -900) continue;
+        const rgb = hexRgb(palette[colors[idx]] || '#78808e');
+        const hL = heights[z * W + Math.max(0, x - 1)]; const hU = heights[Math.max(0, z - 1) * W + x];
+        const hl = hL < -900 ? h : hL; const hu = hU < -900 ? h : hU;
+        const shade = Math.max(0.68, Math.min(1.38, 1 + ((h - hl) + (h - hu)) * 0.035));
+        g.fillStyle = `rgb(${Math.min(255, rgb[0] * shade)},${Math.min(255, rgb[1] * shade)},${Math.min(255, rgb[2] * shade)})`;
+        g.fillRect(x * cell, z * cell, cell, cell);
       }
-      return h('div', { class: 'save-map-block' }, [
-        h('div', { class: 'row', style: { justifyContent: 'space-between' } }, [
-          h('strong', {}, dim.name),
-          h('span', { class: 'hint' }, `${dim.regions.length} 个 region · ${totalChunks} 个已保存区块`),
-        ]),
-        h('div', { class: 'save-map-scroll' }, canvas),
-        h('div', { class: 'hint' }, `范围 X ${minX}…${maxX}，Z ${minZ}…${maxZ}（每个 region 32×32 区块）`),
-      ]);
+    }
+    const legend = h('div', { class: 'schematic-legend' }, (terrain.legend || []).slice(0, 8).map((it) => h('span', { class: 'schematic-legend-item' }, [
+      h('i', { style: { background: it.color } }), `${it.name} × ${it.count}`,
+    ])));
+    const flatPane = h('div', { class: 'preview-pane' }, [
+      h('div', { class: 'schematic-legend-wrap' }, legend),
+      h('div', { class: 'schematic-map-scroll terrain-map-scroll' }, canvas2d),
+      h('div', { class: 'hint' }, '2D 地形：按存档 region 中每列最高的非空气方块着色，并用高度差做山体阴影；不是游戏内截图。'),
+    ]);
+    const canvas3d = h('canvas', { class: 'voxel-canvas', 'aria-label': `${world.name} 的 3D 地形浮雕预览` });
+    const stageMsg = h('div', { class: 'voxel-message', style: { display: 'none' } });
+    const stage3d = h('div', { class: 'voxel-stage', style: { display: 'none' } }, [canvas3d, stageMsg]);
+    const hint = h('div', { class: 'voxel-hint' }, '3D 地形浮雕：拖动旋转 · 滚轮缩放');
+    const resetBtn = h('button', { class: 'btn btn-sm', type: 'button', style: { display: 'none' } }, '重置视角');
+    const autoBtn = h('button', { class: 'btn btn-sm', type: 'button', style: { display: 'none' } }, '暂停旋转');
+    resetBtn.addEventListener('click', () => viewer?.resetView?.());
+    autoBtn.addEventListener('click', () => {
+      if (!viewer) return;
+      const next = !viewer.getAutoRotate(); viewer.setAutoRotate(next); autoBtn.textContent = next ? '暂停旋转' : '自动旋转';
     });
+    const tab2d = h('button', { class: 'preview-tab active', type: 'button' }, '2D 地形');
+    const tab3d = h('button', { class: 'preview-tab', type: 'button' }, '3D 浮雕');
+    const disposeViewer = () => { try { viewer?.dispose?.(); } catch { /* ignore */ } viewer = null; };
+    const showMode = (next) => {
+      tab2d.classList.toggle('active', next === '2d');
+      tab3d.classList.toggle('active', next === '3d');
+      flatPane.style.display = next === '2d' ? '' : 'none';
+      stage3d.style.display = next === '3d' ? '' : 'none';
+      hint.style.display = next === '3d' ? '' : 'none';
+      resetBtn.style.display = next === '3d' ? '' : 'none';
+      autoBtn.style.display = next === '3d' ? '' : 'none';
+      disposeViewer();
+      stageMsg.style.display = 'none';
+      if (next !== '3d') return;
+      try {
+        const mesh = buildTerrainMesh(terrain);
+        if (!mesh) throw new Error('没有可显示的地形柱体');
+        viewer = createVoxelViewer(canvas3d, { mesh, autoRotate: true });
+        autoBtn.textContent = '暂停旋转';
+      } catch (err) {
+        stageMsg.textContent = '3D 预览暂不可用：' + (err.message || 'WebGL 初始化失败');
+        stageMsg.style.display = '';
+      }
+    };
+    tab2d.addEventListener('click', () => showMode('2d'));
+    tab3d.addEventListener('click', () => showMode('3d'));
+    const seedText = r.seed ? ` · 种子 ${String(r.seed).slice(0, 24)}` : '';
     host.replaceChildren(
-      h('div', { class: 'hint' }, '已保存范围预览：每个方块代表一个 region 文件，颜色越深表示已保存区块越多。此预览不解析地形和生物群系，与 MC World Explorer 的完整地形图不同。'),
-      ...blocks,
+      h('div', { class: 'preview-head' }, [
+        h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, [
+          badge('存档地形预览', 'accent'),
+          h('span', { class: 'hint' }, `主世界 · ${W}×${H} 方块 · ${terrain.chunks} 个预览区块${seedText}`),
+        ]),
+        h('div', { class: 'preview-switch', role: 'tablist', 'aria-label': '地图预览模式' }, [tab2d, tab3d]),
+      ]),
+      h('div', { class: 'preview-actions' }, [resetBtn, autoBtn]),
+      flatPane, stage3d, hint,
     );
+    showMode('2d');
   } catch (err) { host.replaceChildren(h('div', { class: 'callout warn' }, '地图预览读取失败：' + err.message)); }
 }
 

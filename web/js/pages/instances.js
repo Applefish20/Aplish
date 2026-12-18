@@ -617,19 +617,81 @@ async function openSaveMap(inst, world) {
       if (!viewer) return;
       const next = !viewer.getAutoRotate(); viewer.setAutoRotate(next); autoBtn.textContent = next ? '暂停旋转' : '自动旋转';
     });
+    const mapSeed = String(r.seed || '123');
+    const seedInput = h('input', { class: 'input', value: mapSeed, 'aria-label': '地图种子', placeholder: '例如 123' });
+    const platformSel = h('select', { class: 'select', 'aria-label': 'Minecraft 版本' }, [
+      ['java_26.4', 'Java 26.4'], ['java_1.21.11', 'Java 1.21.11'], ['java_1.21.1', 'Java 1.21.1'],
+      ['java_1.20.1', 'Java 1.20.1'], ['java_1.12.2', 'Java 1.12.2'], ['bedrock_26.4', '基岩版 26.4'],
+    ].map(([v, l]) => h('option', { value: v }, l)));
+    const dimSel = h('select', { class: 'select', 'aria-label': '维度' }, [
+      ['overworld', '主世界'], ['nether', '下界'], ['end', '末地'],
+    ].map(([v, l]) => h('option', { value: v }, l)));
+    const coordX = h('input', { class: 'input', value: '0', 'aria-label': 'X 坐标', placeholder: 'X' });
+    const coordZ = h('input', { class: 'input', value: '0', 'aria-label': 'Z 坐标', placeholder: 'Z' });
+    const zoomInput = h('input', { class: 'input', value: '16.000', 'aria-label': '缩放', placeholder: 'zoom' });
+    const seedFrame = h('div', { class: 'seedmap-frame' }, h('div', { class: 'hint' }, '点击「载入种子地图」后在这里显示 MinecraftSearch 种子地图。'));
+    let seedWebview = null;
+    const canWebview = !!(window.desktopWindow?.openExternal && document.createElement('webview') instanceof HTMLElement);
+    const seedUrl = () => {
+      const seed = encodeURIComponent(String(seedInput.value || '123').trim());
+      const x = Number(coordX.value) || 0, z = Number(coordZ.value) || 0;
+      const zoom = Number(zoomInput.value) || 16;
+      return `https://minecraftsearch.com/zh-CN/${encodeURIComponent('工具')}/${encodeURIComponent('种子地图')}#seed=${seed}&platform=${encodeURIComponent(platformSel.value)}&dimension=${encodeURIComponent(dimSel.value)}&x=${Math.round(x)}&z=${Math.round(z)}&zoom=${zoom.toFixed(3)}`;
+    };
+    const external = (url) => {
+      if (window.desktopWindow?.openExternal) window.desktopWindow.openExternal(url);
+      else window.open(url, '_blank', 'noopener');
+    };
+    const seedBtn = h('button', { class: 'btn btn-sm btn-primary', type: 'button' }, '载入种子地图');
+    const seedOpenBtn = h('button', { class: 'btn btn-sm', type: 'button' }, '在浏览器打开 MinecraftSearch ↗');
+    const loadSeedMap = () => {
+      const url = seedUrl();
+      if (!canWebview) { external(url); return; }
+      if (!seedWebview) {
+        seedWebview = document.createElement('webview');
+        seedWebview.className = 'seedmap-webview';
+        seedWebview.setAttribute('partition', 'persist:aplish-seedmap');
+        seedWebview.setAttribute('allowpopups', 'false');
+        seedWebview.src = url;
+        seedFrame.replaceChildren(seedWebview);
+      } else {
+        seedWebview.src = url;
+      }
+    };
+    seedBtn.addEventListener('click', loadSeedMap);
+    seedOpenBtn.addEventListener('click', () => external(seedUrl()));
+    if (!canWebview) {
+      seedBtn.textContent = '在新标签页打开种子地图';
+      seedFrame.classList.add('browser-fallback');
+      seedFrame.querySelector('.hint').textContent = '浏览器模式：种子地图由 MinecraftSearch 提供，点击上方按钮在新标签页打开。';
+    }
+    const seedField = (label, el) => h('label', { class: 'seedmap-field' }, [h('span', {}, label), el]);
+    const seedPane = h('div', { class: 'preview-pane seedmap-pane', style: { display: 'none' } }, [
+      h('div', { class: 'seedmap-controls' }, [
+        seedField('种子', seedInput), seedField('版本', platformSel), seedField('维度', dimSel),
+        seedField('X', coordX), seedField('Z', coordZ), seedField('缩放', zoomInput),
+      ]),
+      h('div', { class: 'seedmap-actions' }, [seedBtn, seedOpenBtn]),
+      h('div', { class: 'hint' }, '种子地图按种子模拟原版生成，不会反映存档中被修改过的地形；地图数据与服务由 MinecraftSearch 提供。'),
+      seedFrame,
+    ]);
     const tab2d = h('button', { class: 'preview-tab active', type: 'button' }, '2D 地形');
     const tab3d = h('button', { class: 'preview-tab', type: 'button' }, '3D 浮雕');
+    const tabSeed = h('button', { class: 'preview-tab', type: 'button' }, '种子地图');
     const disposeViewer = () => { try { viewer?.dispose?.(); } catch { /* ignore */ } viewer = null; };
     const showMode = (next) => {
       tab2d.classList.toggle('active', next === '2d');
       tab3d.classList.toggle('active', next === '3d');
+      tabSeed.classList.toggle('active', next === 'seed');
       flatPane.style.display = next === '2d' ? '' : 'none';
       stage3d.style.display = next === '3d' ? '' : 'none';
+      seedPane.style.display = next === 'seed' ? '' : 'none';
       hint.style.display = next === '3d' ? '' : 'none';
       resetBtn.style.display = next === '3d' ? '' : 'none';
       autoBtn.style.display = next === '3d' ? '' : 'none';
       disposeViewer();
       stageMsg.style.display = 'none';
+      if (next === 'seed') { if (canWebview && !seedWebview) loadSeedMap(); return; }
       if (next !== '3d') return;
       try {
         const mesh = buildTerrainMesh(terrain);
@@ -643,6 +705,7 @@ async function openSaveMap(inst, world) {
     };
     tab2d.addEventListener('click', () => showMode('2d'));
     tab3d.addEventListener('click', () => showMode('3d'));
+    tabSeed.addEventListener('click', () => showMode('seed'));
     const seedText = r.seed ? ` · 种子 ${String(r.seed).slice(0, 24)}` : '';
     host.replaceChildren(
       h('div', { class: 'preview-head' }, [
@@ -650,10 +713,10 @@ async function openSaveMap(inst, world) {
           badge('存档地形预览', 'accent'),
           h('span', { class: 'hint' }, `主世界 · ${W}×${H} 方块 · ${terrain.chunks} 个预览区块${seedText}`),
         ]),
-        h('div', { class: 'preview-switch', role: 'tablist', 'aria-label': '地图预览模式' }, [tab2d, tab3d]),
+        h('div', { class: 'preview-switch', role: 'tablist', 'aria-label': '地图预览模式' }, [tab2d, tab3d, tabSeed]),
       ]),
       h('div', { class: 'preview-actions' }, [resetBtn, autoBtn]),
-      flatPane, stage3d, hint,
+      flatPane, stage3d, seedPane, hint,
     );
     showMode('2d');
   } catch (err) { host.replaceChildren(h('div', { class: 'callout warn' }, '地图预览读取失败：' + err.message)); }

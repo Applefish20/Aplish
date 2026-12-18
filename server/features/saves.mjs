@@ -8,6 +8,7 @@ import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { instanceGameDir } from '../core/paths.mjs';
+import { buildWorldTerrain } from './mappreview.mjs';
 
 const gunzip = promisify(zlib.gunzip);
 const gzip = promisify(zlib.gzip);
@@ -275,14 +276,31 @@ export function register(router) {
           let chunks = 0;
           for (let i = 0; i < 1024; i++) {
             const entry = head.readUInt32BE(i * 4);
-            if ((entry >>> 24) !== 0) chunks++;
+            if (entry !== 0) chunks++;
           }
           if (chunks > 0) regions.push({ x: Number(m[1]), z: Number(m[2]), chunks });
         } catch { /* 跳过损坏的 region */ }
       }
       if (regions.length) out.push({ id: dim.id, name: dim.name, regions });
     }
-    return { world, seed: undefined, dimensions: out, note: '按已保存的 region 文件统计区块覆盖范围' };
+    let seed;
+    try {
+      const lv = await readLevel(ctx.instance.id, world);
+      const sg = lv.level?.WorldGenSettings?.v?.seed?.v ?? lv.level?.RandomSeed?.v;
+      if (sg !== undefined && sg !== null) seed = String(sg);
+    } catch { /* 读取种子失败不影响预览 */ }
+    const requested = String(ctx.query?.dim || 'overworld');
+    let terrain = null;
+    try { terrain = await buildWorldTerrain(saveDir, requested); } catch { terrain = null; }
+    if (!terrain && requested !== 'overworld') {
+      try { terrain = await buildWorldTerrain(saveDir, 'overworld'); } catch { terrain = null; }
+    }
+    return {
+      world, seed, dimensions: out, terrain,
+      note: terrain
+        ? '按存档 region 最高非空气方块生成的表面俯视与 3D 浮雕预览；不包含洞穴和下界/末地地形时请切换维度。'
+        : '按已保存的 region 文件统计区块覆盖范围；未找到可读取的区块地形。',
+    };
   });
 
   const backupDirOf = (inst, world) => path.join(instanceGameDir(inst.id), 'backups', 'saves', path.basename(world));

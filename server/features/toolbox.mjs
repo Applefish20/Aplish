@@ -244,7 +244,7 @@ export async function exportLogs() {
 }
 
 export async function resetSettings() {
-  const keep = { lastAccountId: store.settings.lastAccountId, lastInstanceId: store.settings.lastInstanceId, microsoftClientId: store.settings.microsoftClientId, curseforgeApiKey: store.settings.curseforgeApiKey };
+  const keep = { lastAccountId: store.settings.lastAccountId, lastInstanceId: store.settings.lastInstanceId, microsoftClientId: store.settings.microsoftClientId, curseforgeApiKey: store.settings.curseforgeApiKey, lastSeenVersion: store.settings.lastSeenVersion };
   store.updateSettings({ ...DEFAULT_SETTINGS, ...keep, onboarded: true });
   return { ok: true, settings: store.settings };
 }

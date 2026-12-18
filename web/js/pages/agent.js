@@ -11,7 +11,7 @@ export default {
         h('div', { class: 'xiaoyu-hero-text' }, [
           h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, [
             h('div', { class: 'panel-title' }, '小鱼'),
-            badge('AI 审查小助手', 'accent'),
+            badge('本地诊断助手', 'accent'),
             badge('本地只读', 'violet'),
           ]),
           h('div', { class: 'hint', style: { marginTop: '5px', lineHeight: '1.65' } },
@@ -19,12 +19,12 @@ export default {
         ]),
         h('button', {
           class: 'btn btn-sm', onclick: () => {
-            navigator.clipboard?.writeText('小鱼 · 轻量 Agent Harness').then(() => toastOk('已复制', '小鱼正在待命')).catch(() => {});
+            navigator.clipboard?.writeText('小鱼 · 本地诊断助手').then(() => toastOk('已复制', '小鱼正在待命')).catch(() => {});
           },
         }, '复制小鱼的签名'),
       ]),
       agentHarnessPanel(),
-      h('div', { class: 'hint xiaoyu-foot' }, '小鱼的百宝箱入口仍然保留：百宝箱 → 轻量 Agent Harness。'),
+      h('div', { class: 'hint xiaoyu-foot' }, '小鱼的百宝箱入口仍然保留：百宝箱 → 小鱼 · 本地诊断。'),
     ]));
   },
   destroy() {},

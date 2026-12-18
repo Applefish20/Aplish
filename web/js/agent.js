@@ -143,13 +143,13 @@ export function agentHarnessPanel() {
       );
       const newAudit = [...audit.slice(-19), { at: Date.now(), input: text, plan, findings }];
       try { localStorage.setItem('aplish.agent.audit', JSON.stringify(newAudit)); } catch { /* ignore */ }
-      toastOk('Agent 诊断完成', `执行 ${plan.length} 个只读工具`);
+      toastOk('小鱼诊断完成', `执行 ${plan.length} 个只读工具`);
     } finally { running = false; }
   };
   const quick = (text) => h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { input.value = text; run(); } }, text);
   return h('div', { class: 'panel agent-panel' }, [
     h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, [
-      h('div', { class: 'panel-title' }, '轻量 Agent Harness'),
+      h('div', { class: 'panel-title' }, '小鱼 · 本地诊断'),
       badge('本地诊断 · 只读', 'accent'),
       badge('无需 API Key', 'violet'),
     ]),

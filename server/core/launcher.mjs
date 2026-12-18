@@ -445,7 +445,7 @@ export async function launchInstance(instanceId, opts = {}) {
       store.markRunning(instance.id, false);
       store.recordLaunch(instance.id, ms);
       logStream.end();
-      bus.emitEvent({ type: 'launch', phase: 'exit', instanceId, taskId, code, signal, durationMs: ms });
+      bus.emitEvent({ type: 'launch', phase: 'exit', instanceId, taskId, code, signal, durationMs: ms, killedByLauncher: entry.killedByLauncher === true });
       bus.log('info', `${instance.name} 已退出 (code ${code})，本次游戏时长 ${formatDuration(ms)}`);
     });
     return child;
@@ -463,6 +463,8 @@ export async function launchInstance(instanceId, opts = {}) {
 export async function killInstance(instanceId) {
   const r = running.get(instanceId);
   if (!r) return false;
+  // 这是用户通过启动器主动关闭游戏，退出码非 0 也不应被当作崩溃弹窗。
+  r.killedByLauncher = true;
   const pid = r.child?.pid;
   // Terminate the process directly first: this works even when spawning helpers is blocked.
   try {

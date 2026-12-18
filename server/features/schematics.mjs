@@ -177,7 +177,7 @@ function parseLitematic(root, title) {
 }
 
 const cache = new Map();
-export { parseSchematic, parseLitematic, readNbt };
+export { parseSchematic, parseLitematic, readNbt, colorFor };
 
 export function register(router) {
   const instOf = (ctx) => {

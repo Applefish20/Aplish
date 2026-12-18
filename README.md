@@ -8,7 +8,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 > GitHub：<https://github.com/Applefish20/Aplish>  
 > 发布页：<https://github.com/Applefish20/Aplish/releases>  
 > 官方网站：<https://applefish20.github.io/Aplish/>  
-> BBSMC 社区：<https://www.bbsmc.net/>
+> BBSMC 发布页：<https://bbsmc.net/software/aplish-launcher>
 
 ---
 

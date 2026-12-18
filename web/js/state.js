@@ -90,7 +90,7 @@ export function applyAppearance() {  const s = state.settings || {};
   const theme = s.theme === 'light' ? 'light' : 'dark';
   root.dataset.theme = theme;
   root.dataset.uiTheme = s.uiTheme === 'glass' ? 'glass' : 'original';
-  root.dataset.layout = s.layoutStyle === 'original' ? 'original' : 'new';
+  root.dataset.layout = s.layoutStyle === 'new' ? 'new' : 'original';
   let fontStyle = document.getElementById('aplish-custom-font');
   if (s.customFontUrl) {
     if (!fontStyle) {

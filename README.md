@@ -53,7 +53,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 - **下载器**：Mojang 官方文件 SHA1 校验、Fabric/Quilt/Forge/NeoForge 安装、多线程分段下载、取消。
 - **模组与整合包**：Modrinth 优先、CurseForge 追加；Modrinth `.mrpack`、CurseForge manifest ZIP；CurseForge 安装文件强制 SHA1 校验。
 - **资源**：材质包、光影包、模组汉化、皮肤、服务器列表、陶瓦联机、开服中心。
-- **存档**：世界列表、种子复制、备份 / 恢复；真实地形 **2D 俯视 + 3D 浮雕**预览（支持 1.12 与 1.21+ region）；导入同名地图时自动备份原存档。
+- **存档**：世界列表、种子复制、备份 / 恢复；真实地形 **2D 俯视 + 3D 浮雕**预览（支持 1.12 与 1.21+ region）；**种子地图**（MinecraftSearch，桌面版内嵌 WebView，浏览器模式外链）；导入同名地图时自动备份原存档。
 - **投影预览**：`.schematic` / `.schem` / `.litematic` 文件列表，支持 **2D 俯视 + 可旋转 3D 立体**预览（WebGL）。
 - **账户**：微软设备码登录、离线账户、第三方 Yggdrasil（authlib-injector）；桌面版优先使用系统安全存储加密令牌。
 - **个性化**：原始 / 简洁布局、玻璃主题、自定义背景与预设、自定义字体。

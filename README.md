@@ -30,7 +30,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 | ![简洁主页](docs/renders/01-home.webp) 简洁主页 · 新闻 / 时钟 / 小鱼 / 版本抽屉 | ![版本选择](docs/renders/02-version-picker.webp) 版本选择抽屉 |
 | ![模组](docs/renders/03-mods.webp) 模组搜索 · Modrinth / CurseForge | ![整合包](docs/renders/04-modpacks.webp) 整合包 |
 | ![材质与光影](docs/renders/05-resources.webp) 材质与光影 | ![版本下载](docs/renders/06-versions.webp) 版本下载 |
-| ![小鱼](docs/renders/07-xiaoyu.webp) 小鱼 AI 审查小助手 | ![账户](docs/renders/08-accounts.webp) 账户管理 |
+| ![小鱼](docs/renders/07-xiaoyu.webp) 小鱼 · 本地诊断 | ![账户](docs/renders/08-accounts.webp) 账户管理 |
 | ![皮肤](docs/renders/09-skins.webp) 皮肤预览与装配 | ![设置](docs/renders/10-settings.webp) 设置 |
 
 ---
@@ -59,7 +59,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 - **个性化**：原始 / 简洁布局、玻璃主题、自定义背景与预设、自定义字体。
 - **音乐**：本地上传、歌词解析、默认启动音乐、悬浮歌词、播放列表；只有明确设为默认才会在启动时自动播放。
 - **百宝箱**：清理、诊断、内存信息、网络检测。
-- **小鱼**：轻量只读 Agent Harness，主页右上角入口；支持启动失败、网络、Java/内存、模组搜索等本地诊断，不执行 Shell、不修改文件。
+- **小鱼**：本地只读诊断小助手，主页右上角入口；支持启动失败、网络、Java/内存、模组搜索等本地诊断，不执行 Shell、不修改文件。
 - **日志与安全**：启动日志、命令预览和诊断复制均已对 accessToken / session 脱敏。
 
 ---

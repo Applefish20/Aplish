@@ -1,6 +1,7 @@
 /* ================= 外部资源站 / 地图 / 投影 ================= */
 import { h, toastErr, toastOk, badge, modal, fmtBytes } from '../ui.js';
 import { state, api, patchSettings } from '../state.js';
+import { buildSchematicMesh, createVoxelViewer } from '../voxel3d.js';
 
 const SITES = {
   curseforge: { name: 'CurseForge', url: 'https://cn-curseforge.com/', search: 'https://www.curseforge.com/minecraft/search?search=', color: '#f16436', logo: '/assets/sites/curseforge.svg', tags: ['模组', '整合包', '地图', '材质'] },
@@ -211,8 +212,12 @@ function shadeColor(hex, factor) {
 }
 
 async function openSchematicPreview(inst, item) {
+  let viewer = null;
   const wrap = h('div', { class: 'schematic-preview-wrap' }, h('div', { class: 'hint' }, '正在解析投影…'));
-  modal({ title: `投影预览 · ${item.name}`, wide: true, body: wrap, actions: [{ label: '关闭', kind: 'primary' }] });
+  modal({
+    title: `投影预览 · ${item.name}`, wide: true, body: wrap, actions: [{ label: '关闭', kind: 'primary' }],
+    onClose: () => { try { viewer?.dispose?.(); } catch { /* ignore */ } viewer = null; },
+  });
   try {
     const data = await api(`/api/instances/${encodeURIComponent(inst.id)}/schematics/preview?name=${encodeURIComponent(item.name)}`);
     const size = data.size || {};
@@ -242,15 +247,66 @@ async function openSchematicPreview(inst, item) {
       h('i', { style: { background: it.color } }),
       `${it.name} × ${it.count}`,
     ])));
-    wrap.replaceChildren(
-      h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, [
-        badge('真实方块布局', 'accent'),
-        h('span', { class: 'hint' }, `${data.format || item.format} · ${size.x}×${size.y}×${size.z} · ${data.blockCount} 个非空气方块`),
-      ]),
+    const flatPane = h('div', { class: 'preview-pane' }, [
       h('div', { class: 'schematic-legend-wrap' }, legend),
       h('div', { class: 'schematic-map-scroll' }, canvas),
-      h('div', { class: 'hint' }, '这是按投影文件实际方块数据生成的俯视图：每个像素取该列最高的非空气方块，并按方块颜色着色。不是外部图片占位。'),
+      h('div', { class: 'hint' }, '2D 俯视图：每个像素取该列最高的非空气方块，并按方块颜色与高度着色。'),
+    ]);
+    const canvas3d = h('canvas', { class: 'voxel-canvas', 'aria-label': '投影 3D 立体预览' });
+    const stageMsg = h('div', { class: 'voxel-message', style: { display: 'none' } });
+    const stage3d = h('div', { class: 'voxel-stage', style: { display: 'none' } }, [canvas3d, stageMsg]);
+    const hint = h('div', { class: 'voxel-hint' }, '3D 立体预览：拖动旋转 · 滚轮缩放');
+    const resetBtn = h('button', { class: 'btn btn-sm', type: 'button', style: { display: 'none' }, onclick: () => viewer?.resetView?.() }, '重置视角');
+    const autoBtn = h('button', { class: 'btn btn-sm', type: 'button', style: { display: 'none' } }, '暂停旋转');
+    let mode = '2d';
+    const tab2d = h('button', { class: 'preview-tab active', type: 'button' }, '2D 俯视');
+    const tab3d = h('button', { class: 'preview-tab', type: 'button' }, '3D 立体');
+    const disposeViewer = () => {
+      try { viewer?.dispose?.(); } catch { /* ignore */ }
+      viewer = null;
+    };
+    const showMode = (next) => {
+      mode = next;
+      tab2d.classList.toggle('active', mode === '2d');
+      tab3d.classList.toggle('active', mode === '3d');
+      flatPane.style.display = mode === '2d' ? '' : 'none';
+      stage3d.style.display = mode === '3d' ? '' : 'none';
+      hint.style.display = mode === '3d' ? '' : 'none';
+      resetBtn.style.display = mode === '3d' ? '' : 'none';
+      autoBtn.style.display = mode === '3d' ? '' : 'none';
+      disposeViewer();
+      stageMsg.style.display = 'none';
+      if (mode !== '3d') return;
+      try {
+        const mesh = buildSchematicMesh(data);
+        if (!mesh) throw new Error('这个投影没有可显示的体素');
+        viewer = createVoxelViewer(canvas3d, { mesh, autoRotate: true });
+        autoBtn.textContent = '暂停旋转';
+      } catch (err) {
+        stageMsg.textContent = '3D 预览暂不可用：' + (err.message || 'WebGL 初始化失败');
+        stageMsg.style.display = '';
+      }
+    };
+    tab2d.addEventListener('click', () => showMode('2d'));
+    tab3d.addEventListener('click', () => showMode('3d'));
+    autoBtn.addEventListener('click', () => {
+      if (!viewer) return;
+      const next = !viewer.getAutoRotate();
+      viewer.setAutoRotate(next);
+      autoBtn.textContent = next ? '暂停旋转' : '自动旋转';
+    });
+    wrap.replaceChildren(
+      h('div', { class: 'preview-head' }, [
+        h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, [
+          badge('真实方块布局', 'accent'),
+          h('span', { class: 'hint' }, `${data.format || item.format} · ${size.x}×${size.y}×${size.z} · ${data.blockCount} 个非空气方块`),
+        ]),
+        h('div', { class: 'preview-switch', role: 'tablist', 'aria-label': '投影预览模式' }, [tab2d, tab3d]),
+      ]),
+      h('div', { class: 'preview-actions' }, [resetBtn, autoBtn]),
+      flatPane, stage3d, hint,
     );
+    showMode('2d');
   } catch (err) { wrap.replaceChildren(h('div', { class: 'callout warn' }, '投影解析失败：' + err.message)); }
 }
 

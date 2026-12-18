@@ -2223,11 +2223,13 @@ export default {
             setTimeout(refresh, 250);
           }
           if (e.phase === 'exit') {
+            const wasExiting = !!exitingInstanceId && (!e.instanceId || e.instanceId === exitingInstanceId);
             if (exitingInstanceId && (!e.instanceId || e.instanceId === exitingInstanceId)) exitingInstanceId = null;
             if (launchingInstanceId && (!e.instanceId || e.instanceId === launchingInstanceId)) launchingInstanceId = null;
             setTimeout(refresh, 400);
             const code = Number(e.code) >>> 0;
-            if (code !== 0) setTimeout(() => showEarlyExit(inst, e), 200);
+            const userClosed = e.killedByLauncher === true || wasExiting;
+            if (code !== 0 && !userClosed) setTimeout(() => showEarlyExit(inst, e), 200);
           }
         }
         if (e.type === 'progress' && e.scope === 'setup' && e.finished) setTimeout(refresh, 500);

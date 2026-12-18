@@ -6,7 +6,9 @@
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，界面默认使用「简洁」布局。
 
 > GitHub：<https://github.com/Applefish20/Aplish>  
-> 发布页：<https://github.com/Applefish20/Aplish/releases>
+> 发布页：<https://github.com/Applefish20/Aplish/releases>  
+> 官方网站：<https://applefish20.github.io/Aplish/>  
+> BBSMC 社区：<https://www.bbsmc.net/>
 
 ---
 

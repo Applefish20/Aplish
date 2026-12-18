@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aplish Launcher — 更简洁的 Minecraft 启动器</title>
-  <meta name="description" content="Aplish Launcher 4.1.2 正式发布：更简洁的 Minecraft Java 启动器。玻璃质感、版本与加载器、Modrinth / CurseForge、存档备份、小鱼 AI 审查小助手与自动更新。">
+  <meta name="description" content="Aplish Launcher 4.1.2 正式发布：更简洁的 Minecraft Java 启动器。玻璃质感、版本与加载器、Modrinth / CurseForge、存档备份、小鱼本地诊断小助手与自动更新。">
   <meta name="theme-color" content="#050810">
   <meta property="og:title" content="Aplish Launcher 4.1.2 — 正式发布">
   <meta property="og:description" content="更简洁、更顺手的 Minecraft 启动器。Windows x64 · 免费开源。">
@@ -50,7 +50,7 @@
       <nav class="nav-links" id="navLinks" aria-label="主导航">
         <a href="#features">特性</a>
         <a href="#gallery">界面</a>
-        <a href="#xiaoyu">小鱼 AI</a>
+        <a href="#xiaoyu">小鱼</a>
         <a href="#updates">更新</a>
         <a href="#download">下载</a>
         <a class="nav-mobile-link" href="https://github.com/Applefish20/Aplish" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon"><use href="#i-external"/></svg></a>
@@ -102,7 +102,7 @@
             <li><span class="meta-key">4.1.2</span><span class="meta-lab">当前版本</span></li>
             <li><span class="meta-key">Win x64</span><span class="meta-lab">便携版</span></li>
             <li><span class="meta-key">MIT</span><span class="meta-lab">免费开源</span></li>
-            <li><span class="meta-key">1 套</span><span class="meta-lab">只读 AI</span></li>
+            <li><span class="meta-key">1 个</span><span class="meta-lab">本地诊断</span></li>
           </ul>
         </div>
 
@@ -118,7 +118,7 @@
               <img src="renders/03-mods.webp" alt="Aplish Launcher 模组页面" width="1600" height="900" decoding="async">
             </figure>
             <figure class="shot shot-ai" data-depth="34">
-              <img src="renders/07-xiaoyu.webp" alt="小鱼 AI 审查页面" width="1600" height="900" decoding="async">
+              <img src="renders/07-xiaoyu.webp" alt="小鱼本地诊断页面" width="1600" height="900" decoding="async">
             </figure>
             <div class="float-chip chip-loaders" data-depth="22"><span class="mini-logos"><i>V</i><i>F</i><i>F</i><i>Q</i><i>N</i></span>Vanilla → NeoForge</div>
             <div class="float-chip chip-ai" data-depth="30"><span class="pulse-dot cyan"></span>小鱼 · 本地只读</div>
@@ -190,7 +190,7 @@
             </div>
             <div class="ai-head">
               <img class="ai-avatar" src="renders/xiaoyu-avatar.jpg" alt="小鱼头像" width="54" height="54" loading="lazy">
-              <div><h3>认识一下，小鱼。</h3><span class="ai-role">AI 审查小助手</span></div>
+              <div><h3>认识一下，小鱼。</h3><span class="ai-role">本地诊断小助手</span></div>
             </div>
             <p>启动失败、网络、Java 与内存、模组搜索，都可以先问问它。不执行 Shell，不修改文件，无需 API Key。</p>
             <a class="inline-link" href="#xiaoyu">看看小鱼怎么工作 <svg class="icon"><use href="#i-arrow"/></svg></a>
@@ -274,8 +274,8 @@
               <figure class="slide" role="tabpanel" data-title="版本下载" data-desc="清晰的版本族与安装入口，原版和加载器都在这里。">
                 <img src="renders/06-versions.webp" alt="版本下载页面" loading="lazy" width="1600" height="900">
               </figure>
-              <figure class="slide" role="tabpanel" data-title="小鱼 AI" data-desc="住在启动器里的只读审查小助手，先问一句再排查。">
-                <img src="renders/07-xiaoyu.webp" alt="小鱼 AI 页面" loading="lazy" width="1600" height="900">
+              <figure class="slide" role="tabpanel" data-title="小鱼诊断" data-desc="住在启动器里的只读诊断小助手，先问一句再排查。">
+                <img src="renders/07-xiaoyu.webp" alt="小鱼诊断页面" loading="lazy" width="1600" height="900">
               </figure>
               <figure class="slide" role="tabpanel" data-title="账户" data-desc="微软正版、离线账户、第三方登录，集中管理。">
                 <img src="renders/08-accounts.webp" alt="账户管理页面" loading="lazy" width="1600" height="900">
@@ -304,9 +304,9 @@
     <section class="section xiaoyu" id="xiaoyu">
       <div class="wrap xiaoyu-grid">
         <div class="xiaoyu-copy reveal">
-          <div class="eyebrow teal">XIAOYU · LOCAL AGENT</div>
+          <div class="eyebrow teal">XIAOYU · LOCAL DIAGNOSTICS</div>
           <h2>认识一下，<span class="teal-text">小鱼。</span></h2>
-          <p class="lead">一只住在启动器里的 AI 审查小助手。遇到问题先问问它——启动失败、网络、Java 与内存、模组搜索，都能给出清晰的排查路线。</p>
+          <p class="lead">一只住在启动器里的只读诊断小助手。遇到问题先问问它——启动失败、网络、Java 与内存、模组搜索，都能给出清晰的排查路线。</p>
           <ul class="check-list">
             <li><span class="check-ic"><svg class="icon"><use href="#i-check"/></svg></span><div><b>本地只读</b><span>读取本地状态、日志与 Java 信息，不上传隐私数据。</span></div></li>
             <li><span class="check-ic"><svg class="icon"><use href="#i-check"/></svg></span><div><b>不执行 Shell、不修改文件</b><span>工具白名单循环：规划 → 调用工具 → 汇总建议。</span></div></li>
@@ -320,7 +320,7 @@
             <div class="chat-head">
               <img src="renders/xiaoyu-avatar.jpg" alt="" width="40" height="40" loading="lazy">
               <div><b>小鱼</b><span><i class="pulse-dot cyan"></i>在线 · 本地只读</span></div>
-              <span class="chat-badge">AI REVIEW</span>
+              <span class="chat-badge">LOCAL</span>
             </div>
             <div class="chat-body">
               <div class="bubble user">启动失败帮我看看</div>

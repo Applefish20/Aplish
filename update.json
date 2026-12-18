@@ -1,7 +1,7 @@
 {
   "version": "4.1.2",
   "url": "https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-win64-full.zip",
-  "sha256": "79086c952f293b05fd2b8f403c1be0f621390692447784560ca907d8dbe6aa99",
+  "sha256": "bac827328cefdd91ffe0ac366d1f23af341bc6803f948be35aee503996f1c791",
   "published": "2026-12-18",
-  "notes": "Aplish Launcher 4.1.2：还原默认恢复原始主题+原始布局；修复字体长文件名溢出、主动关闭游戏误报错；更新公告只弹一次；本地诊断标签更克制。"
+  "notes": "Aplish Launcher 4.1.2：地图新增 2D 地形 + 3D 浮雕预览；投影新增 2D 俯视 + 可旋转 3D 立体预览；还原默认恢复双原始；修复字体溢出与主动关闭游戏误报错。"
 }

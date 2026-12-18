@@ -13,8 +13,8 @@ export const DEFAULT_SETTINGS = {
   jvmArgs: '',
   downloadSource: 'auto', // auto | official
   language: 'zh-CN',
-  uiTheme: 'glass',
-  layoutStyle: 'new',
+  uiTheme: 'original',
+  layoutStyle: 'original',
   glassFrost: 60,
   theme: 'light',
   accent: '#1962f5',

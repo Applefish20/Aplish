@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   jvmArgs: '',
   downloadSource: 'auto', // auto | official
   language: 'zh-CN',
-  uiTheme: 'original',
+  uiTheme: 'glass',
   layoutStyle: 'new',
   glassFrost: 60,
   theme: 'light',
@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = {
   closeToTray: false,
   keepLauncherOpen: false,
   autoUpdateManifest: true,
+  lastSeenVersion: '',
   showSnapshots: false,
   showOldVersions: false,
   maxConcurrentDownloads: 24,

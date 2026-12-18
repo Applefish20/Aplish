@@ -3,7 +3,7 @@
 **作者：Applefish** · 当前版本 **4.1.2**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
-Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，界面默认使用「简洁」布局。
+Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
 
 > GitHub：<https://github.com/Applefish20/Aplish>  
 > 发布页：<https://github.com/Applefish20/Aplish/releases>  

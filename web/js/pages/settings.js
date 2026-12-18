@@ -81,7 +81,7 @@ function card(title, children, hint = '', reset = null) {
 const SECTION_DEFAULTS = {
   general: { windowWidth: 0, windowHeight: 0, showSnapshots: false, showOldVersions: false, translateModNames: true, autoUpdateManifest: true },
   appearance: {
-    uiTheme: 'original', layoutStyle: 'new', glassFrost: 60, theme: 'light', accent: '#1962f5', navAccent: '#1962f5', navShape: 'circle',
+    uiTheme: 'glass', layoutStyle: 'new', glassFrost: 60, theme: 'light', accent: '#1962f5', navAccent: '#1962f5', navShape: 'circle',
     topbarColor: '#1962f5', topbarTintEnabled: false,
     surfaceTintEnabled: false, surfaceTint: '#ffd6e7', surfaceText: '#1b2430',
     showMascot: true, mascotSound: true,
@@ -95,7 +95,10 @@ const SECTION_DEFAULTS = {
 
 async function resetSection(key) {
   try {
-    await save({ ...SECTION_DEFAULTS[key] }, true);
+    const defaults = key === 'appearance'
+      ? { ...SECTION_DEFAULTS[key], layoutStyle: 'new', uiTheme: 'glass' }
+      : { ...SECTION_DEFAULTS[key] };
+    await save(defaults, true);
     ctxRef.refresh();
     toastOk('已还原', '本页设置已恢复默认值');
   } catch (e) { toastErr('还原失败', e.message); }

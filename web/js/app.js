@@ -3,6 +3,7 @@ import { $, $$, h, toast, toastErr, toastOk, avatarEl, fmtNum, fmtDuration, fmtB
 import { hydrateIcons } from './icons.js';
 import './glass.js';
 import { openMusicPlayer, resumeMusicOnStartup } from './music.js';
+import { APP_VERSION, RELEASE_NOTES } from './changelog.js';
 import {
   state, api, loadState, patchSettings, applyAppearance, connectEvents, subscribe, emit,
   syncActiveAccount, accountById, instanceById, isRunning, currentInstance, applyHiddenPages,
@@ -838,10 +839,38 @@ function showWelcomeIfNeeded() {
         '下一步先花十秒选一下菜单、颜色和按钮形状，之后也可以随时在「设置 → 个性化」里改。'),
     ],
     actions: [
-      { label: '直接开始', onClick: () => { welcome.close?.(); patchSettings({ onboarded: true }).catch(() => {}); } },
+      { label: '直接开始', onClick: () => { welcome.close?.(); patchSettings({ onboarded: true, lastSeenVersion: APP_VERSION }).catch(() => {}); } },
       { label: '下一步：个性化', kind: 'primary', onClick: () => { welcome.close?.(); showOnboardingCustomize(); } },
     ],
-    onClose: () => { patchSettings({ onboarded: true }).catch(() => {}); },
+    onClose: () => { patchSettings({ onboarded: true, lastSeenVersion: APP_VERSION }).catch(() => {}); },
+  });
+}
+
+function showUpdateAnnouncementIfNeeded() {
+  if (!state.settings.onboarded) return;
+  if (state.settings.lastSeenVersion === APP_VERSION) return;
+  const dismiss = () => {
+    if (state.settings.lastSeenVersion === APP_VERSION) return;
+    state.settings.lastSeenVersion = APP_VERSION;
+    patchSettings({ lastSeenVersion: APP_VERSION }).catch(() => {});
+  };
+  modal({
+    title: `更新内容 · ${RELEASE_NOTES.title}`,
+    wide: true,
+    body: h('div', { class: 'update-notes' }, [
+      h('div', { class: 'update-notes-head' }, [
+        h('div', { class: 'update-notes-badge' }, '正式发布'),
+        h('div', { class: 'update-notes-title' }, RELEASE_NOTES.headline),
+        h('div', { class: 'update-notes-meta' }, `${RELEASE_NOTES.title} · ${RELEASE_NOTES.date} · 感谢更新`),
+      ]),
+      h('div', { class: 'update-notes-list' }, RELEASE_NOTES.items.map(([title, desc]) => h('div', { class: 'update-note' }, [
+        h('span', { class: 'update-note-check' }, '✓'),
+        h('div', {}, [h('b', {}, title), h('span', {}, desc)]),
+      ]))),
+      h('div', { class: 'callout info' }, '点击「确定」后，这个版本的更新公告不会再次弹出。'),
+    ]),
+    actions: [{ label: '确定', kind: 'primary', onClick: dismiss }],
+    onClose: dismiss,
   });
 }
 
@@ -875,8 +904,8 @@ function showOnboardingCustomize() {
   const mascotBox = h('input', { type: 'checkbox', checked: showMascot, onchange: (e) => { showMascot = e.target.checked; } });
 
   const finish = async (skip = false) => {
-    const patch = skip ? { onboarded: true } : {
-      onboarded: true, hideNavText: !menuText, theme,
+    const patch = skip ? { onboarded: true, lastSeenVersion: APP_VERSION } : {
+      onboarded: true, lastSeenVersion: APP_VERSION, hideNavText: !menuText, theme,
       accent: color, navAccent: color, topbarColor: color, topbarTintEnabled: true,
       surfaceTint: color, surfaceTintEnabled: true, surfaceText: theme === 'dark' ? '#ffffff' : '#1b2430',
       navShape: shape, showMascot,
@@ -1019,7 +1048,7 @@ function initLayoutClock() {
     }, [
       h('img', { src: '/assets/agent/xiaoyu.jpg', alt: '小鱼' }),
       h('span', { class: 'xy-name' }, '小鱼'),
-      h('span', { class: 'xy-ai' }, 'AI'),
+      h('span', { class: 'xy-ai' }, '助手'),
     ]));
   }
   const sideEl = document.getElementById('sidebar');
@@ -1139,7 +1168,10 @@ async function boot() {
   await navigate();
   $('#boot').classList.add('hide');
   setTimeout(() => { $('#boot').style.display = 'none'; }, 400);
-  setTimeout(showWelcomeIfNeeded, 700);
+  setTimeout(() => {
+    showWelcomeIfNeeded();
+    setTimeout(showUpdateAnnouncementIfNeeded, 900);
+  }, 700);
   setTimeout(() => {
     if (!state.settings.autoCheckUpdate || !state.settings.updateFeedUrl) return;
     api('/api/update/check').then((r) => {

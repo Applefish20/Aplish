@@ -1,7 +1,7 @@
 {
   "version": "4.1.2",
   "url": "https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-win64-full.zip",
-  "sha256": "3356fe938ac6138c7bc1fb2907506792a35030199f52842ab4ec01761d10d5cc",
-  "published": "2026-12-18",
-  "notes": "Aplish Launcher 4.1.2：地图/投影 2D + 3D 预览；新增 MinecraftSearch 种子地图（桌面内嵌 WebView）；还原默认恢复双原始；修复字体溢出与主动关闭游戏误报错。"
+  "sha256": "5a8706eba9372991069b773c89a6953c259d4211ed363202fe8e814d51e2c7a4",
+  "published": "2026-12-19",
+  "notes": "Aplish Launcher 4.1.2：支持 Lively HTML 动态壁纸（.zip），壁纸可重命名并显示视频/动态预览；首页时钟可调字体、大小、颜色、背景和日期；修复种子地图标签错位；加入 Mineradio 外部入口。"
 }

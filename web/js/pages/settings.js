@@ -11,6 +11,7 @@ let ctxRef = null;
 let javas = [];
 let javaLoading = false;
 let media = [];
+let wallpaperList = [];
 let toolbox = null;
 
 async function loadToolbox() {
@@ -55,9 +56,13 @@ async function loadJava() {
 
 async function loadMedia() {
   try {
-    const r = await api('/api/media/list');
+    const [r, w] = await Promise.all([
+      api('/api/media/list'),
+      api('/api/media/wallpapers').catch(() => ({ items: [] })),
+    ]);
     media = r.files || [];
-  } catch { media = []; }
+    wallpaperList = w.items || [];
+  } catch { media = []; wallpaperList = []; }
 }
 
 function settingRow(label, desc, control) {
@@ -86,6 +91,7 @@ const SECTION_DEFAULTS = {
     surfaceTintEnabled: false, surfaceTint: '#ffd6e7', surfaceText: '#1b2430',
     showMascot: true, mascotSound: true,
     background: { type: 'preset', value: 'aurora', blur: 0, dim: 0.35, opacity: 1 },
+    clockStyle: { font: 'thin', scale: 1, color: '#ffffff', bg: 'none', bgOpacity: 0.34, showDate: true },
   },
   java: { javaPath: 'auto', memoryMb: 4096, autoMemory: true, jvmArgs: '' },
   download: { downloadSource: 'auto', maxConcurrentDownloads: 24, downloadThreads: 12, maxUploadMb: 4096 },
@@ -279,38 +285,112 @@ function appearanceCard() {
       },
     }, h('span', {}, p.label)));
   }
-  for (const m of media.slice(0, 12)) {
-    const label = String(m.name || '').replace(/\.[^.]+$/i, '') || '我的背景';
+  const wallpaperNames = (s.wallpaperNames && typeof s.wallpaperNames === 'object') ? s.wallpaperNames : {};
+  const nameFor = (url, fallback) => String(wallpaperNames[url] || fallback || '').trim() || fallback || '未命名壁纸';
+  const renameWallpaper = async (url, fallback) => {
+    const current = nameFor(url, fallback);
+    const name = await promptDialog({ title: '重命名壁纸', label: '壁纸名称', value: current, placeholder: fallback });
+    if (name === null) return;
+    const clean = String(name || '').trim().slice(0, 40) || fallback;
+    await save({ wallpaperNames: { ...wallpaperNames, [url]: clean } }, false);
+    toastOk('壁纸已重命名', clean);
+    ctxRef.refresh();
+  };
+  const removeWallpaperName = async (url) => {
+    if (!(url in wallpaperNames)) return;
+    const next = { ...wallpaperNames }; delete next[url];
+    await save({ wallpaperNames: next }, false);
+  };
+  const mediaThumbs = media.slice(0, 18).map((m) => {
+    const fallback = String(m.name || '').replace(/\.[^.]+$/i, '') || '我的壁纸';
+    const label = nameFor(m.url, fallback);
     const isVideo = /\.(mp4|webm)$/i.test(m.name || '');
-    const del = h('button', {
-      class: 'bg-thumb-del',
-      'aria-label': '删除这张壁纸',
-      onclick: async (e) => {
-        e.preventDefault(); e.stopPropagation();
-        if (!await confirmDialog({
-          title: '删除壁纸',
-          message: `确定删除「${label}」吗？删除后本地文件也会移除。`,
-          okText: '删除', danger: true,
-        })) return;
-        try {
-          await api('/api/media/delete', { method: 'POST', body: { url: m.url } });
-          const current = state.settings.background || {};
-          if (current.value === m.url) {
-            await save({ background: { type: 'none', value: '' } }, true);
-          }
-          await loadMedia();
-          ctxRef.refresh();
-          toastOk('壁纸已删除', label);
-        } catch (err) { toastErr('删除壁纸失败', err.message); }
-      },
-    }, '×');
-    thumbs.append(h('div', {
-      class: `bg-thumb ${isVideo ? 'bg-video-thumb' : ''} ${((bg.type === 'image' || bg.type === 'video') && bg.value === m.url) ? 'selected' : ''}`,
+    const selected = (bg.type === (isVideo ? 'video' : 'image')) && bg.value === m.url;
+    const tile = h('div', {
+      class: `bg-thumb media-thumb ${isVideo ? 'bg-video-thumb' : ''} ${selected ? 'selected' : ''}`,
       style: isVideo ? {} : { backgroundImage: `url("${m.url}")` },
       'aria-label': label,
-      onclick: async () => { await save({ background: { type: isVideo ? 'video' : 'image', value: m.url } }); ctxRef.refresh(); },
-    }, h('span', {}, isVideo ? '▶ 视频' : label), isVideo ? h('span', { class: 'bg-video-badge' }, '动态') : null, del));
-  }
+      onclick: async () => { await save({ background: { ...(state.settings.background || {}), type: isVideo ? 'video' : 'image', value: m.url } }); ctxRef.refresh(); },
+    }, [
+      isVideo ? h('video', {
+        class: 'bg-thumb-media', src: m.url, muted: true, loop: true, playsinline: true, preload: 'metadata',
+        onloadedmetadata: (e) => {
+          try { e.currentTarget.currentTime = Math.min(1.2, Math.max(0.1, (e.currentTarget.duration || 2) / 3)); } catch { /* ignore */ }
+        },
+      }) : null,
+      h('span', { class: 'bg-thumb-name' }, label),
+      h('span', { class: 'bg-thumb-kind' }, isVideo ? '视频' : '图片'),
+      h('div', { class: 'bg-thumb-actions' }, [
+        h('button', {
+          class: 'bg-thumb-rename', type: 'button', 'aria-label': `重命名 ${label}`, title: '重命名',
+          onclick: async (e) => { e.preventDefault(); e.stopPropagation(); await renameWallpaper(m.url, fallback); },
+        }, '✎'),
+        h('button', {
+          class: 'bg-thumb-del', type: 'button', 'aria-label': `删除 ${label}`, title: '删除',
+          onclick: async (e) => {
+            e.preventDefault(); e.stopPropagation();
+            if (!await confirmDialog({ title: '删除壁纸', message: `确定删除「${label}」吗？删除后本地文件也会移除。`, okText: '删除', danger: true })) return;
+            try {
+              await api('/api/media/delete', { method: 'POST', body: { url: m.url } });
+              const current = state.settings.background || {};
+              if (current.value === m.url) await save({ background: { type: 'none', value: '' } }, true);
+              await removeWallpaperName(m.url);
+              await loadMedia();
+              ctxRef.refresh();
+              toastOk('壁纸已删除', label);
+            } catch (err) { toastErr('删除壁纸失败', err.message); }
+          },
+        }, '×'),
+      ]),
+    ]);
+    if (isVideo) {
+      tile.addEventListener('mouseenter', () => { const v = tile.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); } });
+      tile.addEventListener('mouseleave', () => { const v = tile.querySelector('video'); if (v) v.pause(); });
+    }
+    return tile;
+  });
+  const livelyThumbs = wallpaperList.map((w) => {
+    const fallback = w.name || '动态壁纸';
+    const label = nameFor(w.url, fallback);
+    return h('div', {
+      class: `bg-thumb media-thumb lively-thumb ${bg.type === 'lively' && bg.value === w.url ? 'selected' : ''}`,
+      'aria-label': label,
+      style: w.preview ? {} : { background: 'linear-gradient(135deg, rgba(84,120,200,.8), rgba(28,36,58,.95))' },
+      onclick: async () => { await save({ background: { ...(state.settings.background || {}), type: 'lively', value: w.url } }); ctxRef.refresh(); },
+    }, [
+      w.preview ? h('img', { class: 'bg-thumb-media', src: w.preview, alt: label, loading: 'lazy' }) : h('span', { class: 'bg-thumb-fallback' }, '</>'),
+      h('span', { class: 'bg-thumb-name' }, label),
+      h('span', { class: 'bg-thumb-kind lively' }, '动态壁纸'),
+      h('div', { class: 'bg-thumb-actions' }, [
+        h('button', {
+          class: 'bg-thumb-rename', type: 'button', 'aria-label': `重命名 ${label}`, title: '重命名',
+          onclick: async (e) => { e.preventDefault(); e.stopPropagation(); await renameWallpaper(w.url, fallback); },
+        }, '✎'),
+        h('button', {
+          class: 'bg-thumb-del', type: 'button', 'aria-label': `删除 ${label}`, title: '删除',
+          onclick: async (e) => {
+            e.preventDefault(); e.stopPropagation();
+            if (!await confirmDialog({ title: '删除动态壁纸', message: `确定删除「${label}」吗？删除后本地解压的文件也会移除。`, okText: '删除', danger: true })) return;
+            try {
+              await api('/api/media/delete', { method: 'POST', body: { url: w.url } });
+              const current = state.settings.background || {};
+              if (current.value === w.url) await save({ background: { type: 'none', value: '' } }, true);
+              await removeWallpaperName(w.url);
+              await loadMedia();
+              ctxRef.refresh();
+              toastOk('动态壁纸已删除', label);
+            } catch (err) { toastErr('删除动态壁纸失败', err.message); }
+          },
+        }, '×'),
+      ]),
+    ]);
+  });
+  const myWallpaperItems = [...mediaThumbs, ...livelyThumbs];
+  const myWallpapersBlock = h('div', {}, [
+    h('div', { class: 'label', style: { marginTop: '14px', marginBottom: '8px' } }, '我的壁纸'),
+    h('div', { class: 'hint', style: { marginBottom: '8px' } }, '图片、视频和 Lively 网页动态壁纸统一管理：悬停查看动态预览，点 ✎ 可自由改名，点 × 删除。'),
+    myWallpaperItems.length ? h('div', { class: 'bg-picker media-picker' }, myWallpaperItems) : h('div', { class: 'hint' }, '还没有上传壁纸。上传图片/视频，或导入 Lively .zip 动态壁纸后会出现在这里。'),
+  ]);
   const customBgPresets = Array.isArray(s.customBgPresets) ? s.customBgPresets : [];
   const savePresets = async (list) => { await save({ customBgPresets: list }, false); ctxRef.refresh(); };
   const customPresetThumbs = customBgPresets.length
@@ -320,16 +400,29 @@ function appearanceCard() {
       'aria-label': p.name || '自定义预设',
       onclick: async () => { await save({ background: { type: p.type, value: p.url } }); ctxRef.refresh(); },
     }, [
-      h('span', {}, p.type === 'video' ? '▶ ' + (p.name || '视频') : (p.name || '预设')),
-      h('button', {
-        class: 'bg-thumb-del', type: 'button', 'aria-label': '删除这个预设',
-        onclick: async (e) => {
-          e.preventDefault(); e.stopPropagation();
-          if (!await confirmDialog({ title: '删除预设', message: `删除预设「${p.name || '未命名'}」？不会删除原始背景文件。`, okText: '删除', danger: true })) return;
-          await savePresets(customBgPresets.filter((x) => x.id !== p.id));
-          toastOk('预设已删除');
-        },
-      }, '×'),
+      h('span', { class: 'bg-thumb-name' }, p.type === 'video' ? '▶ ' + (p.name || '视频') : (p.name || '预设')),
+      h('div', { class: 'bg-thumb-actions' }, [
+        h('button', {
+          class: 'bg-thumb-rename', type: 'button', 'aria-label': '重命名这个预设', title: '重命名',
+          onclick: async (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const name = await promptDialog({ title: '重命名背景预设', label: '预设名称', value: p.name || '', placeholder: '我的背景' });
+            if (name === null) return;
+            const clean = String(name || '').trim().slice(0, 40) || '我的背景';
+            await savePresets(customBgPresets.map((x) => x.id === p.id ? { ...x, name: clean } : x));
+            toastOk('预设已重命名', clean);
+          },
+        }, '✎'),
+        h('button', {
+          class: 'bg-thumb-del', type: 'button', 'aria-label': '删除这个预设',
+          onclick: async (e) => {
+            e.preventDefault(); e.stopPropagation();
+            if (!await confirmDialog({ title: '删除预设', message: `删除预设「${p.name || '未命名'}」？不会删除原始背景文件。`, okText: '删除', danger: true })) return;
+            await savePresets(customBgPresets.filter((x) => x.id !== p.id));
+            toastOk('预设已删除');
+          },
+        }, '×'),
+      ]),
     ])))
     : h('div', { class: 'hint' }, '还没有自定义预设。先设置一个背景，再点「把当前背景存为预设」。');
   const addPresetBtn = h('button', {
@@ -345,7 +438,7 @@ function appearanceCard() {
     },
   }, '把当前背景存为预设');
 
-  const currentBgUrl = (bg.type === 'image' || bg.type === 'video') ? String(bg.value || '') : '';
+  const currentBgUrl = (bg.type === 'image' || bg.type === 'video' || bg.type === 'lively') ? String(bg.value || '') : '';
   const removeBgBtn = currentBgUrl ? h('button', {
     class: 'btn btn-sm btn-danger', type: 'button',
     onclick: async () => {
@@ -365,12 +458,27 @@ function appearanceCard() {
   }, '删除当前背景') : null;
   const uploadBtn = h('button', { class: 'btn btn-sm', onclick: () => uploadInput.click() }, '上传图片/视频');
   const uploadInput = h('input', { type: 'file', accept: 'image/*,video/mp4,video/webm', style: { display: 'none' }, onchange: (e) => uploadBg(e.target.files[0]) });
+  const livelyInput = h('input', { type: 'file', accept: '.zip,application/zip', style: { display: 'none' }, onchange: (e) => { const f = e.target.files?.[0]; e.target.value = ''; uploadLively(f); } });
+  const livelyBtn = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => livelyInput.click() }, '导入 Lively 动态壁纸 (.zip)');
+  const uploadLively = async (file) => {
+    if (!file) return;
+    if (file.size > 120 * 1024 * 1024) { toastErr('压缩包太大', '最大支持 120 MB'); return; }
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name || 'wallpaper.zip');
+      const r = await api('/api/media/wallpaper/upload', { method: 'POST', body: fd });
+      await loadMedia();
+      await save({ background: { ...(state.settings.background || {}), type: 'lively', value: r.item.url } }, false);
+      toastOk('动态壁纸已导入并应用', r.item?.name || file.name);
+      ctxRef.refresh();
+    } catch (err) { toastErr('导入动态壁纸失败', err.message); }
+  };
   const urlBtn = h('button', { class: 'btn btn-sm', onclick: async () => {
     const url = await promptDialog({ title: '网络图片', label: '图片 URL（支持 http/https）', placeholder: 'https://example.com/bg.jpg' });
     if (url) { await save({ background: { type: 'image', value: url } }); ctxRef.refresh(); }
   } }, '网络图片');
   const clearBtn = h('button', { class: 'btn btn-sm', onclick: async () => { await save({ background: { type: 'none', value: '' } }); ctxRef.refresh(); } }, '默认背景');
-  const hasVideoBg = bg.type === 'video' && bg.value;
+  const hasVideoBg = (bg.type === 'video' || bg.type === 'lively') && bg.value;
   const dropZone = h('div', {
     class: `bg-dropzone ${hasVideoBg ? 'has-video-bg' : ''}`,
     dataset: { dropKind: 'background' },
@@ -385,7 +493,15 @@ function appearanceCard() {
     },
   }, [
     h('div', { class: 'bg-drop-text' }, hasVideoBg ? '当前使用动态壁纸，点击或拖入图片/视频替换' : (bg.type === 'image' && bg.value ? '点击或拖入图片/视频替换背景' : '点击或拖入图片/视频作为背景')),
-    h('div', { class: 'bg-drop-sub' }, 'PNG / JPG / WebP / MP4 / WebM，自动保存到本地 media 目录，最大 300 MB'),
+    h('div', { class: 'bg-drop-sub' }, 'PNG / JPG / WebP / MP4 / WebM，自动保存到本地 media 目录，最大 300 MB；Lively HTML 动态壁纸请用下方 .zip 导入'),
+  ]);
+  const livelyField = h('div', { class: 'field', style: { marginTop: '10px' } }, [
+    h('label', {}, 'Lively 网页动态壁纸（.zip）'),
+    h('div', { class: 'row', style: { gap: '7px', flexWrap: 'wrap' } }, [
+      livelyBtn, livelyInput,
+      h('span', { class: 'hint' }, '支持 Lively Wallpaper 的 HTML 网页壁纸，无需先解压；导入后自动出现在「我的壁纸」，可改名、看预览、随时切换。'),
+    ]),
+    h('div', { class: 'hint' }, '网页在沙箱 iframe 中运行，不接触启动器数据；音频律动等 Lively 专属宿主能力可能受限，但纯视觉动画可正常运行。'),
   ]);
 
   const fontInput = h('input', {
@@ -454,6 +570,7 @@ function appearanceCard() {
       h('div', { class: 'label', style: { marginBottom: '8px' } }, '背景预设'),
       h('div', { class: 'hint', style: { marginBottom: '8px' } }, '点击任意缩略图立即应用；这里只改启动器整体背景，不会改版本卡片封面。'),
       thumbs,
+      myWallpapersBlock,
       h('div', { class: 'label', style: { marginTop: '14px', marginBottom: '8px' } }, '我的背景预设'),
       customPresetThumbs,
       h('div', { class: 'row', style: { marginTop: '8px', gap: '7px', flexWrap: 'wrap' } }, [addPresetBtn]),
@@ -473,6 +590,7 @@ function appearanceCard() {
       ]),
       h('div', { class: 'row', style: { marginTop: '10px', gap: '8px' } }, [uploadBtn, urlBtn, clearBtn, removeBgBtn, uploadInput]),
       dropZone,
+      livelyField,
     ]),
     h('div', { style: { marginTop: '10px' } }, [
       settingRow('背景模糊', '对任意背景生效（像素）。', rangeRow({
@@ -574,7 +692,10 @@ async function uploadBg(file) {
     const fd = new FormData();
     fd.append('file', file, file.name || (isVideo ? 'background.mp4' : 'background.png'));
     const r = await api('/api/media/upload', { method: 'POST', body: fd });
-    await save({ background: { ...(state.settings.background || {}), type: isVideo ? 'video' : 'image', value: r.url } });
+    const originalName = String(file.name || '').replace(/\.[^.]+$/i, '').trim().slice(0, 40) || (isVideo ? '我的视频壁纸' : '我的图片壁纸');
+    const nextNames = { ...(state.settings.wallpaperNames || {}) };
+    if (!nextNames[r.url]) nextNames[r.url] = originalName;
+    await save({ background: { ...(state.settings.background || {}), type: isVideo ? 'video' : 'image', value: r.url }, wallpaperNames: nextNames });
     applyAppearance();
     toastOk(isVideo ? '动态壁纸已更新' : '背景已更新', file.name);
     ctxRef.refresh();

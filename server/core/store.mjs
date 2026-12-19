@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   theme: 'light',
   accent: '#1962f5',
   background: { type: 'preset', value: 'aurora', blur: 0, dim: 0.35, opacity: 1 },
+  clockStyle: { font: 'thin', scale: 1, color: '#ffffff', bg: 'none', bgOpacity: 0.34, showDate: true },
+  wallpaperNames: {},
   music: false,
   closeToTray: false,
   keepLauncherOpen: false,

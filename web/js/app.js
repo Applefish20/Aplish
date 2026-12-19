@@ -1030,11 +1030,189 @@ function syncLayoutMusicButton() {
   if (right && btn.parentElement !== right) right.insertBefore(btn, document.getElementById('btn-console') || null);
 }
 
+const CLOCK_FONTS = [
+  { id: 'thin', label: '细体', css: '"Segoe UI Light", "Microsoft YaHei UI Light", "Helvetica Neue", sans-serif', weight: '300' },
+  { id: 'sans', label: '粗体', css: '"Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif', weight: '600' },
+  { id: 'serif', label: '衬线', css: '"Georgia", "Times New Roman", "Songti SC", "SimSun", serif', weight: '400' },
+  { id: 'mono', label: '等宽', css: '"Cascadia Mono", "Consolas", "Courier New", monospace', weight: '500' },
+];
+const CLOCK_COLORS = [['#ffffff', '白'], ['#0b0f16', '黑'], ['#a9dcff', '冰蓝'], ['#b8c8ff', '雾蓝'], ['#e6d3ff', '薰衣草'], ['#ffb2e8', '樱粉']];
+const CLOCK_DEFAULT = { font: 'thin', scale: 1, color: '#ffffff', bg: 'none', bgOpacity: 0.34, showDate: true };
+let clockPanel = null;
+let clockDraft = null;
+let clockOriginal = null;
+let clockDragCleanup = null;
+
+function clockStyleOf(style) {
+  return { ...CLOCK_DEFAULT, ...(style || state.settings?.clockStyle || {}) };
+}
+function clockImp(el, prop, value) {
+  if (el) el.style.setProperty(prop, value, 'important');
+}
+function applyClockStyle(style) {
+  const clock = document.getElementById('layout-clock');
+  if (!clock) return;
+  const cs = clockStyleOf(style);
+  const font = CLOCK_FONTS.find((f) => f.id === cs.font) || CLOCK_FONTS[0];
+  const time = clock.querySelector('.layout-clock-time');
+  const date = clock.querySelector('.layout-clock-date');
+  const scale = Math.max(0.55, Math.min(1.8, Number(cs.scale) || 1));
+  const color = /^#[0-9a-f]{3,8}$/i.test(String(cs.color || '')) ? cs.color : '#ffffff';
+  const alpha = Math.max(0, Math.min(0.9, Number(cs.bgOpacity ?? 0.34)));
+  clock.dataset.clockBg = cs.bg || 'none';
+  clockImp(clock, 'width', 'fit-content');
+  clockImp(clock, 'pointer-events', 'auto');
+  clockImp(clock, 'cursor', 'pointer');
+  if (cs.bg === 'glass') {
+    clockImp(clock, 'background', `rgba(10,17,28,${alpha})`);
+    clockImp(clock, 'backdrop-filter', 'blur(18px) saturate(1.25)');
+    clockImp(clock, '-webkit-backdrop-filter', 'blur(18px) saturate(1.25)');
+    clockImp(clock, 'border', '1px solid rgba(255,255,255,.22)');
+    clockImp(clock, 'box-shadow', '0 12px 32px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.18)');
+    clockImp(clock, 'padding', '10px 18px 12px');
+    clockImp(clock, 'border-radius', '24px');
+  } else if (cs.bg === 'solid') {
+    clockImp(clock, 'background', `rgba(10,17,28,${Math.min(0.95, alpha + 0.3)})`);
+    clockImp(clock, 'backdrop-filter', 'none');
+    clockImp(clock, '-webkit-backdrop-filter', 'none');
+    clockImp(clock, 'border', '1px solid rgba(255,255,255,.34)');
+    clockImp(clock, 'box-shadow', '0 12px 32px rgba(0,0,0,.24)');
+    clockImp(clock, 'padding', '10px 18px 12px');
+    clockImp(clock, 'border-radius', '24px');
+  } else {
+    clockImp(clock, 'background', 'transparent');
+    clockImp(clock, 'backdrop-filter', 'none');
+    clockImp(clock, '-webkit-backdrop-filter', 'none');
+    clockImp(clock, 'border', '0');
+    clockImp(clock, 'box-shadow', 'none');
+    clockImp(clock, 'padding', '0');
+    clockImp(clock, 'border-radius', '0');
+  }
+  if (time) {
+    clockImp(time, 'font-family', font.css);
+    clockImp(time, 'font-weight', font.weight);
+    clockImp(time, 'font-size', `${Math.round(82 * scale)}px`);
+    clockImp(time, 'line-height', '1');
+    clockImp(time, 'color', color);
+    clockImp(time, 'letter-spacing', font.id === 'mono' ? '0px' : font.id === 'serif' ? '1px' : '2px');
+    clockImp(time, '-webkit-text-stroke', '0 transparent');
+    clockImp(time, 'text-shadow', 'none');
+  }
+  if (date) {
+    if (cs.showDate) date.style.removeProperty('display');
+    else date.style.setProperty('display', 'none', 'important');
+    clockImp(date, 'font-family', font.css);
+    clockImp(date, 'font-weight', font.weight);
+    clockImp(date, 'font-size', `${Math.max(11, Math.round(13 * Math.min(1.35, scale)))}px`);
+    clockImp(date, 'color', color);
+    clockImp(date, 'opacity', '0.9');
+    clockImp(date, '-webkit-text-stroke', '0 transparent');
+    clockImp(date, 'text-shadow', 'none');
+  }
+}
+
+function closeClockPanel(apply) {
+  if (!clockPanel) return;
+  if (apply && clockDraft) {
+    const next = { ...clockDraft };
+    patchSettings({ clockStyle: next }).catch(() => {});
+  } else if (clockOriginal) {
+    applyClockStyle(clockOriginal);
+  }
+  clockPanel.classList.remove('open');
+  clockPanel.setAttribute('aria-hidden', 'true');
+  clockDraft = null;
+  clockOriginal = null;
+}
+
+function buildClockPanel() {
+  clockPanel = h('div', { id: 'clock-panel', class: 'clock-panel', role: 'dialog', 'aria-label': '时间组件设置', 'aria-hidden': 'true' });
+  document.body.append(clockPanel);
+}
+
+function renderClockPanel() {
+  if (!clockPanel || !clockDraft) return;
+  const d = clockDraft;
+  const value = (id) => clockPanel.querySelector('#' + id);
+  const fontButtons = CLOCK_FONTS.map((f) => h('button', {
+    class: `clock-font-option ${d.font === f.id ? 'active' : ''}`, type: 'button', 'aria-label': `字体 ${f.label}`,
+    style: { fontFamily: f.css, fontWeight: f.weight },
+    onclick: () => { clockDraft = { ...clockDraft, font: f.id }; applyClockStyle(clockDraft); renderClockPanel(); },
+  }, '12'));
+  const swatches = CLOCK_COLORS.map(([hex, label]) => h('button', {
+    class: `clock-swatch ${String(d.color).toLowerCase() === hex ? 'active' : ''}`, type: 'button', title: label, 'aria-label': `文字颜色 ${label}`,
+    style: { background: hex }, onclick: () => { clockDraft = { ...clockDraft, color: hex }; applyClockStyle(clockDraft); renderClockPanel(); },
+  }));
+  const bgOptions = [['none', '无'], ['glass', '玻璃'], ['solid', '实线']].map(([id, label]) => h('button', {
+    class: `clock-bg-option ${d.bg === id ? 'active' : ''}`, type: 'button',
+    onclick: () => { clockDraft = { ...clockDraft, bg: id }; applyClockStyle(clockDraft); renderClockPanel(); },
+  }, label));
+  const colorInput = h('input', {
+    type: 'color', class: 'clock-color-input', value: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#ffffff', 'aria-label': '自定义文字颜色',
+    oninput: (e) => { clockDraft = { ...clockDraft, color: e.target.value }; applyClockStyle(clockDraft); },
+    onchange: () => renderClockPanel(),
+  });
+  clockPanel.replaceChildren(
+    h('div', { class: 'clock-panel-head' }, [
+      h('div', {}, [h('div', { class: 'clock-panel-title' }, '字体与颜色'), h('div', { class: 'clock-panel-sub' }, '点击时钟可再次打开，拖动右下角圆点也能调整大小')]),
+      h('button', { class: 'clock-panel-close', type: 'button', 'aria-label': '关闭时间设置', onclick: () => closeClockPanel(false) }, '×'),
+    ]),
+    h('div', { class: 'clock-panel-section' }, [
+      h('div', { class: 'clock-panel-label' }, '字体'),
+      h('div', { class: 'clock-font-options' }, fontButtons),
+    ]),
+    h('div', { class: 'clock-panel-section' }, [
+      h('div', { class: 'clock-panel-row' }, [h('span', { class: 'clock-panel-label' }, '文字大小'), h('span', { class: 'clock-panel-value', id: 'clock-size-value' }, `${Math.round(d.scale * 100)}%`)]),
+      h('input', { id: 'clock-size-range', class: 'clock-range', type: 'range', min: '60', max: '160', step: '1', value: String(Math.round(d.scale * 100)), oninput: (e) => {
+        clockDraft = { ...clockDraft, scale: Number(e.target.value) / 100 };
+        const el = clockPanel.querySelector('#clock-size-value'); if (el) el.textContent = e.target.value + '%';
+        applyClockStyle(clockDraft);
+      } }),
+    ]),
+    h('div', { class: 'clock-panel-section' }, [
+      h('div', { class: 'clock-panel-label' }, '文字颜色'),
+      h('div', { class: 'clock-swatches' }, [...swatches, colorInput]),
+    ]),
+    h('div', { class: 'clock-panel-section clock-panel-inline' }, [
+      h('span', { class: 'clock-panel-label' }, '显示日期'),
+      h('button', { class: `clock-toggle ${d.showDate ? 'on' : ''}`, type: 'button', role: 'switch', 'aria-checked': d.showDate ? 'true' : 'false', onclick: () => {
+        clockDraft = { ...clockDraft, showDate: !d.showDate }; applyClockStyle(clockDraft); renderClockPanel();
+      } }, h('span', { class: 'clock-toggle-dot' })),
+    ]),
+    h('div', { class: 'clock-panel-section' }, [
+      h('div', { class: 'clock-panel-label' }, '背景样式'),
+      h('div', { class: 'clock-bg-options' }, bgOptions),
+      h('div', { class: 'clock-panel-row', style: { marginTop: '10px' } }, [h('span', { class: 'clock-panel-label' }, '背景浓度'), h('span', { class: 'clock-panel-value', id: 'clock-opacity-value' }, `${Math.round((d.bgOpacity ?? 0.34) * 100)}%`)]),
+      h('input', { id: 'clock-opacity-range', class: 'clock-range', type: 'range', min: '10', max: '80', step: '1', value: String(Math.round((d.bgOpacity ?? 0.34) * 100)), disabled: d.bg === 'none', oninput: (e) => {
+        clockDraft = { ...clockDraft, bgOpacity: Number(e.target.value) / 100 };
+        const el = clockPanel.querySelector('#clock-opacity-value'); if (el) el.textContent = e.target.value + '%';
+        applyClockStyle(clockDraft);
+      } }),
+    ]),
+    h('div', { class: 'clock-panel-foot' }, [
+      h('button', { class: 'clock-panel-btn ghost', type: 'button', onclick: () => closeClockPanel(false) }, '取消'),
+      h('button', { class: 'clock-panel-btn primary', type: 'button', onclick: () => closeClockPanel(true) }, '应用'),
+    ]),
+  );
+}
+
+function openClockPanel() {
+  if (!clockPanel) buildClockPanel();
+  clockOriginal = { ...clockStyleOf() };
+  clockDraft = { ...clockOriginal };
+  renderClockPanel();
+  clockPanel.classList.add('open');
+  clockPanel.setAttribute('aria-hidden', 'false');
+  applyClockStyle(clockDraft);
+}
+
 function initLayoutClock() {
   if (document.getElementById('layout-clock')) return;
-  const el = h('div', { id: 'layout-clock', class: 'layout-clock', 'aria-hidden': 'true' }, [
+  const handle = h('button', { class: 'clock-resize-handle', type: 'button', title: '拖动调整时间大小', 'aria-label': '拖动调整时间大小' }, h('span', { class: 'clock-resize-grip' }));
+  const el = h('div', { id: 'layout-clock', class: 'layout-clock', role: 'button', tabindex: '0', 'aria-label': '自定义时间组件' }, [
     h('div', { class: 'layout-clock-time' }, '--:--'),
     h('div', { class: 'layout-clock-date' }, ''),
+    handle,
   ]);
   document.body.append(el);
   document.body.append(h('div', { class: 'layout-brand' }, [
@@ -1069,6 +1247,58 @@ function initLayoutClock() {
   };
   tick();
   setInterval(tick, 15000);
+  applyClockStyle();
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('.clock-resize-handle')) return;
+    if (clockPanel?.classList.contains('open')) closeClockPanel(false);
+    else openClockPanel();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (clockPanel?.classList.contains('open')) closeClockPanel(false); else openClockPanel(); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!clockPanel?.classList.contains('open')) return;
+    if (clockPanel.contains(e.target) || el.contains(e.target)) return;
+    closeClockPanel(false);
+  });
+  handle.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const panelOpen = !!clockPanel?.classList.contains('open');
+    const base = panelOpen && clockDraft ? { ...clockDraft } : { ...clockStyleOf() };
+    const startY = e.clientY;
+    const startScale = Number(base.scale) || 1;
+    let current = base;
+    try { handle.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    const onMove = (ev) => {
+      const s = Math.max(0.55, Math.min(1.8, startScale + (ev.clientY - startY) / 220));
+      current = { ...base, scale: Number(s.toFixed(2)) };
+      if (panelOpen) clockDraft = current;
+      else clockDraft = current;
+      applyClockStyle(current);
+      if (panelOpen) {
+        const range = clockPanel.querySelector('#clock-size-range');
+        const label = clockPanel.querySelector('#clock-size-value');
+        if (range) range.value = String(Math.round(current.scale * 100));
+        if (label) label.textContent = Math.round(current.scale * 100) + '%';
+      }
+    };
+    const onUp = async () => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      try { handle.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (!panelOpen) {
+        const next = { ...current };
+        clockDraft = null; clockOriginal = null;
+        await patchSettings({ clockStyle: next }).catch(() => {});
+      }
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  });
+  document.addEventListener('aplish:appearance', () => applyClockStyle());
+  window.addEventListener('hashchange', () => closeClockPanel(false));
 }
 
 async function boot() {

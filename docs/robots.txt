@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://applefish20.github.io/Aplish/sitemap.xml
+Sitemap: https://applefish20.github.io/sitemap.xml

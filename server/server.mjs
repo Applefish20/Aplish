@@ -1168,6 +1168,14 @@ export function registerCoreRoutes() {
 
   router.post('/api/media/delete', async (req, res, ctx) => {
     const b = await ctx.body().catch(() => ({}));
+    const wanted = String(b.url || '');
+    const wallMatch = /^\/media\/wallpapers\/([a-z0-9_-]+)\/index\.html$/i.exec(wanted);
+    if (wallMatch) {
+      const dir = path.join(MEDIA_DIR, 'wallpapers', wallMatch[1]);
+      if (!await exists(dir)) throw Object.assign(new Error('壁纸不存在'), { status: 404 });
+      await fsp.rm(dir, { recursive: true, force: true });
+      return { ok: true };
+    }
     const name = path.basename(String(b.url || b.name || '').replace(/^\/media\//, ''));
     if (!/^bg-[a-z0-9-]+\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(name)) {
       throw Object.assign(new Error('不能删除这个文件'), { status: 400 });
@@ -1186,6 +1194,92 @@ export function registerCoreRoutes() {
       }
     } catch { /* ignore */ }
     return { files: list.sort((a, b) => b.mtime - a.mtime) };
+  });
+
+  // ---------- Lively / 网页动态壁纸（zip 内有 index.html + LivelyInfo.json） ----------
+  const WALLPAPER_DIR = path.join(MEDIA_DIR, 'wallpapers');
+  const wallpaperPreviewName = async (dir, hint) => {
+    const names = [hint && path.basename(String(hint)), 'preview.gif', 'thumbnail.jpg', 'thumbnail.png', 'thumbnail.webp'].filter(Boolean);
+    for (const n of names) {
+      if (await exists(path.join(dir, n))) return n;
+    }
+    return null;
+  };
+  const publicWallpaper = async (id) => {
+    const dir = path.join(WALLPAPER_DIR, id);
+    const metaPath = path.join(dir, 'meta.json');
+    let meta = {};
+    try { meta = JSON.parse(await fsp.readFile(metaPath, 'utf8')); } catch { /* ignore */ }
+    let info = {};
+    try { info = JSON.parse(await fsp.readFile(path.join(dir, 'LivelyInfo.json'), 'utf8')); } catch { /* ignore */ }
+    const preview = await wallpaperPreviewName(dir, meta.preview);
+    return {
+      id, type: 'lively', name: String(meta.title || info.Title || id).slice(0, 80),
+      url: `/media/wallpapers/${id}/index.html`,
+      preview: preview ? `/media/wallpapers/${id}/${preview}` : null,
+      createdAt: Number(meta.createdAt) || 0,
+    };
+  };
+  router.get('/api/media/wallpapers', async () => {
+    const items = [];
+    try {
+      for (const d of await fsp.readdir(WALLPAPER_DIR, { withFileTypes: true })) {
+        if (!d.isDirectory() || !/^wp-[a-z0-9_-]+$/i.test(d.name)) continue;
+        if (!await exists(path.join(WALLPAPER_DIR, d.name, 'index.html'))) continue;
+        items.push(await publicWallpaper(d.name));
+      }
+    } catch { /* 还没有壁纸目录 */ }
+    return { items: items.sort((a, b) => b.createdAt - a.createdAt) };
+  });
+  router.post('/api/media/wallpaper/upload', async (req, res, ctx) => {
+    const ct = String(req.headers['content-type'] || '');
+    if (!ct.includes('multipart/form-data')) throw Object.assign(new Error('请上传 .zip 格式的动态壁纸'), { status: 400 });
+    const raw = await readRaw(req, 120 * 1024 * 1024);
+    const parsed = parseMultipart(raw, ct);
+    if (!parsed || !parsed.data?.length) throw new Error('无法解析上传的壁纸压缩包');
+    const token = crypto.randomBytes(4).toString('hex');
+    await fsp.mkdir(MEDIA_DIR, { recursive: true });
+    const zipFile = path.join(MEDIA_DIR, `.wp-upload-${Date.now()}-${token}.zip`);
+    await fsp.writeFile(zipFile, parsed.data);
+    let entries = [];
+    try { entries = await readZipEntries(zipFile); } catch (e) { throw new Error('无法读取 ZIP：' + (e.message || e)); }
+    finally { await fsp.rm(zipFile, { force: true }).catch(() => {}); }
+    if (entries.length > 3000) throw new Error('压缩包内文件太多（最多 3000 个）');
+    const names = entries.map((e) => String(e.name || '').replace(/\\/g, '/'));
+    let prefix = '';
+    if (!names.includes('index.html')) {
+      const first = names[0]?.split('/')[0];
+      if (first && names.every((n) => n.startsWith(first + '/'))) prefix = first + '/';
+    }
+    const relNames = names.map((n) => prefix && n.startsWith(prefix) ? n.slice(prefix.length) : n);
+    if (!relNames.includes('index.html')) throw new Error('ZIP 里没有 index.html，不是 Lively 网页动态壁纸');
+    const id = 'wp-' + Date.now().toString(36) + '-' + crypto.randomBytes(3).toString('hex');
+    const outDir = path.join(WALLPAPER_DIR, id);
+    await fsp.mkdir(outDir, { recursive: true });
+    let total = 0;
+    for (let i = 0; i < entries.length; i++) {
+      const rel = relNames[i];
+      if (!rel || rel.endsWith('/')) continue;
+      const parts = rel.split('/');
+      if (rel.startsWith('/') || /^[a-z]:/i.test(rel) || parts.some((p) => p === '..' || p === '.' || p === '')) continue;
+      const data = entries[i].data;
+      if (!data || data.length > 80 * 1024 * 1024) continue;
+      total += data.length;
+      if (total > 150 * 1024 * 1024) { await fsp.rm(outDir, { recursive: true, force: true }).catch(() => {}); throw new Error('壁纸解压后太大（最多 150 MB）'); }
+      const dest = path.join(outDir, ...parts);
+      if (!dest.startsWith(outDir + path.sep)) continue;
+      await fsp.mkdir(path.dirname(dest), { recursive: true });
+      await fsp.writeFile(dest, data);
+    }
+    let info = {};
+    try { info = JSON.parse(await fsp.readFile(path.join(outDir, 'LivelyInfo.json'), 'utf8')); } catch { /* ignore */ }
+    const title = String(info.Title || info.title || path.basename(String(parsed.filename || '动态壁纸')).replace(/\.zip$/i, '')).slice(0, 80) || '动态壁纸';
+    let preview = null;
+    for (const p of ['preview.gif', 'thumbnail.jpg', 'thumbnail.png', 'thumbnail.webp']) {
+      if (await exists(path.join(outDir, p))) { preview = p; break; }
+    }
+    await fsp.writeFile(path.join(outDir, 'meta.json'), JSON.stringify({ title, preview, createdAt: Date.now(), source: 'lively', originalFile: String(parsed.filename || '') }, null, 2));
+    return { ok: true, item: await publicWallpaper(id) };
   });
 
   // ---------------- system

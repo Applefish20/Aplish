@@ -582,6 +582,15 @@ export async function openMusicPlayer() {
       h('strong', { style: { whiteSpace: 'nowrap' } }, '平台说明'),
       h('div', { class: 'hint', style: { marginTop: '4px' } }, '顶部可以切换到各平台官方网页。登录、会员和播放都在官方页面内完成，启动器不保存账号，也不绕过 VIP 限制。'),
     ]) : null,
+    h('div', { class: 'callout info', style: { marginTop: '10px' } }, [
+      h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
+        h('div', {}, [
+          h('strong', { style: { whiteSpace: 'nowrap' } }, 'Mineradio · 外部播放器'),
+          h('div', { class: 'hint', style: { marginTop: '4px' } }, 'Mineradio 是独立的开源沉浸式播放器，音源和账号由它自己管理；启动器不内嵌它的曲库，可从这里打开它的发布页。'),
+        ]),
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => openExternal('https://github.com/XxHuberrr/Mineradio-paused/releases') }, '打开 Mineradio 发布页 ↗'),
+      ]),
+    ]),
     fileInput,
   ]);
 

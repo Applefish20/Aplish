@@ -167,7 +167,9 @@ export function applyAppearance() {  const s = state.settings || {};
   }
   if (webEl) {
     const webUrl = String(bg.value || '').trim();
-    const useWeb = bg.type === 'web' && /^https?:\/\//i.test(webUrl);
+    const useLocalWallpaper = bg.type === 'lively' && /^\/media\/wallpapers\/[a-z0-9_-]+\/index\.html$/i.test(webUrl);
+    const useRemoteWeb = bg.type === 'web' && /^https?:\/\//i.test(webUrl);
+    const useWeb = useLocalWallpaper || useRemoteWeb;
     webEl.hidden = !useWeb;
     if (useWeb) {
       if (webEl.dataset.url !== webUrl) {
@@ -176,6 +178,9 @@ export function applyAppearance() {  const s = state.settings || {};
       }
       webEl.style.filter = `blur(${bg.blur || 0}px)`;
       webEl.style.opacity = String(bg.opacity ?? 1);
+    } else if (webEl.dataset.url) {
+      webEl.dataset.url = '';
+      webEl.src = 'about:blank';
     }
   }
   const solidColor = bg.type === 'solid' ? String(bg.color || '').trim() : '';
@@ -188,7 +193,7 @@ export function applyAppearance() {  const s = state.settings || {};
     imgEl.style.filter = 'none';
     layer.className = 'bg-layer';
     layer.style.background = solidColor;
-  } else if (bg.type === 'web' && /^https?:\/\//i.test(String(bg.value || '').trim())) {
+  } else if ((bg.type === 'web' && /^https?:\/\//i.test(String(bg.value || '').trim())) || bg.type === 'lively') {
     imgEl.style.backgroundImage = 'none';
     imgEl.style.filter = 'none';
     layer.className = 'bg-layer has-web';

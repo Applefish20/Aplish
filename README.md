@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.1.2**
+**作者：Applefish** · 当前版本 **4.2.5**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -14,7 +14,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ## 正式发布宣传片
 
-[![Aplish Launcher 4.1.2 正式发布](docs/renders/release-poster.webp)](https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-Official-Release.mp4)
+[![Aplish Launcher 发布宣传片](docs/renders/release-poster.webp)](https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-Official-Release.mp4)
 
 **《Aplish Launcher 4.1.2 · 正式发布》** · 1920×1080 · 30 fps · 1 分 40 秒  
 [观看 / 下载 MP4](https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-Official-Release.mp4)
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.1.2-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.2.5-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -46,6 +46,18 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 数据目录默认是 `%APPDATA%\CraftDeck`（保留旧目录名以兼容旧版本数据）。
 
 ---
+
+
+## 4.2.5 新内容
+
+- **自定义多线程下载器**：百宝箱顶部输入直链即可下载，按任务选择 4 / 8 / 12 / 16 / 24 / 32 线程，≥4MB 且支持分段的文件自动并行分片。
+- **本地网络测速**：下载速度、上传速度、延迟；默认快速测速，可选完整测速。
+- **内存优化升级**：安全模式 + 可选 Windows 深度清理，显示整机可用内存变化。
+- **壁纸**：静态壁纸鼠标视差（可在个性化关闭）；Lively 鼠标 / 音乐互动增强，Fluids 修复音频反应；高负载壁纸非首页 24 FPS、首页 30 FPS。
+- **启动动画**：默认原始画面；支持上传 MP4 / WebM、可选播放视频声音、失败回退、1.25 秒缓慢消散与缓慢闪烁跳过提示。
+- **主题与外观**：修复原始 / 玻璃主题切换残留；玻璃主题 + 简洁布局整体界面边缘收缩与自然玻璃边框；收起新闻标签更自然。
+- **时钟 / 皮肤 / 存档**：纵向拉伸、自定义数字字体、玻璃文字材质；皮肤预览人物缩小；存档真实图标、自然预览外框、按钮对齐与「文件位置」。
+- **其他**：修复下载通知弹两次、字体列表溢出、简洁布局彩蛋与 Herobrine 恢复、整合包内部文案清理、美西螈恢复浮动；解压根目录直接提供「启动 Aplish Launcher」快捷方式。
 
 ## 主要功能
 
@@ -56,8 +68,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 - **存档**：世界列表、种子复制、备份 / 恢复；真实地形 **2D 俯视 + 3D 浮雕**预览（支持 1.12 与 1.21+ region）；**种子地图**（MinecraftSearch，桌面版内嵌 WebView，浏览器模式外链）；导入同名地图时自动备份原存档。
 - **投影预览**：`.schematic` / `.schem` / `.litematic` 文件列表，支持 **2D 俯视 + 可旋转 3D 立体**预览（WebGL）。
 - **账户**：微软设备码登录、离线账户、第三方 Yggdrasil（authlib-injector）；桌面版优先使用系统安全存储加密令牌。
-- **个性化**：原始 / 简洁布局、玻璃主题、自定义背景与预设、自定义字体；支持图片 / 视频 / **Lively HTML 动态壁纸（.zip）**，壁纸可重命名并显示预览；点击首页时钟可自由调整字体、大小、颜色、背景和日期显示，拖动右下角圆点也能缩放；启动动画可选极光 / 玻璃 / 像素 / 极简 / 关闭，自定义标题、副标题、Logo 与时长。
-- **性能与律动**：动态壁纸和视频在切换页面时保持可见；离开首页自动降低网页壁纸帧率与音乐频谱刷新频率，减轻编辑、导入和按键卡顿，窗口隐藏时暂停视频；启动器内播放本地音乐时，通过音频桥把频谱传给 Lively 网页壁纸，暂停音乐只把频谱归零、不会停掉壁纸动画。
+- **个性化**：原始 / 简洁布局、玻璃主题、自定义背景与预设、自定义字体；支持图片 / 视频 / **Lively HTML 动态壁纸（.zip）**，壁纸可重命名并显示预览（平时静态、悬停才播放 GIF/视频）；我的壁纸可收起；点击首页时钟进入编辑后可调数字字体（可上传专属字体）、大小、**纵向拉伸**、颜色、玻璃文字材质、背景、日期与秒，每一项都能单独还原；启动动画可选极光 / 玻璃 / 像素 / 极简 / 关闭，也可上传自定义启动视频，播完/结束后用 1.25 秒慢慢淡出消散。
+- **性能与律动**：动态壁纸和视频在切换页面时保持可见；离开首页自动降到 15 FPS（窗口隐藏时 4 FPS），减轻编辑、导入和按键卡顿；加载动态壁纸时显示「正在加载」遮罩并阻止操作；鼠标位置会转发给网页壁纸；启动器内播放本地音乐时，通过音频桥把频谱传给 Lively 网页壁纸，暂停音乐只把频谱归零、不会停掉壁纸动画。
 - **音乐**：本地上传、歌词解析、默认启动音乐、悬浮歌词、播放列表；只有明确设为默认才会在启动时自动播放。音乐面板提供 Mineradio 发布页入口（第三方独立播放器，不内嵌其音源与账号）。
 - **百宝箱**：清理、诊断、内存信息、网络检测。
 - **小鱼**：本地只读诊断小助手，主页右上角入口；支持启动失败、网络、Java/内存、模组搜索等本地诊断，不执行 Shell、不修改文件。
@@ -77,8 +89,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.1.2",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.1.2/Aplish-4.1.2-win64-full.zip",
+  "version": "4.2.5",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.5/Aplish-4.2.5-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

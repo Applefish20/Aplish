@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.2.6**
+**作者：Applefish** · 当前版本 **4.2.7**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.2.6-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.2.7-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,9 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.2.6 新内容
+## 4.2.7 新内容
+
+- **修复启动视频跳过/关闭后的残留声音**：点击跳过、按键、播完、失败或超时都会立即暂停并静音视频；若不要启动视频，在启动动画里「清除视频」并保存。
 
 - **界面边缘恢复整屏**：移除 4.2.5 的整屏向内收缩与额外边框，只保留壁纸边缘玻璃面板的柔化圆角；新闻收起标签去掉叠加的圆角；原始主题保持整屏。
 - **官网动态壁纸实拍**：壁纸专区改用「我的壁纸」里真实的 Circular Equalizer、Earth Live、Light Tubes、Fluids 实机截图，并新增 `wallpapers.html` 展示页。
@@ -92,8 +94,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.2.6",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.6/Aplish-4.2.6-win64-full.zip",
+  "version": "4.2.7",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.7/Aplish-4.2.7-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

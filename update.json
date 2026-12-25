@@ -1,7 +1,7 @@
 {
-  "version": "4.2.5",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.5/Aplish-4.2.5-win64-full.zip",
-  "sha256": "d78df9b8701f9a1c920de9f837a029f470026147fc78051761595b7d8c79059a",
+  "version": "4.2.6",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.6/Aplish-4.2.6-win64-full.zip",
+  "sha256": "bbdfb2c49d42dbd16de73bbd4f853141e34919d717c51f40bdd298e3f26199cb",
   "published": "2026-12-25",
-  "notes": "Aplish Launcher 4.2.5 正式发布：自定义多线程下载器、本地网络测速、内存优化升级、玻璃主题整屏边缘收缩与原始主题修复、动态壁纸/鼠标音乐互动增强、启动动画 2.0（视频与声音）、时钟/皮肤/世界存档改进、根目录启动快捷方式与官网升级。"
+  "notes": "Aplish Launcher 4.2.6：移除界面边缘收缩与额外边框，恢复整屏体验；新闻收起标签去掉叠加圆角；原始/玻璃主题切换保持原始整屏；美西螈恢复明显浮动；官网壁纸专区改用真实 Lively 动态壁纸实拍并新增壁纸展示页。包含 4.2.5 全部功能。"
 }

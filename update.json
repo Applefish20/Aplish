@@ -1,7 +1,7 @@
 {
-  "version": "4.2.6",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.6/Aplish-4.2.6-win64-full.zip",
-  "sha256": "bbdfb2c49d42dbd16de73bbd4f853141e34919d717c51f40bdd298e3f26199cb",
+  "version": "4.2.7",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.7/Aplish-4.2.7-win64-full.zip",
+  "sha256": "28a7eb5965b58dda4d76aeda56c3cf9da1aafb6a21c8f9d52a41b5111c828b52",
   "published": "2026-12-25",
-  "notes": "Aplish Launcher 4.2.6：移除界面边缘收缩与额外边框，恢复整屏体验；新闻收起标签去掉叠加圆角；原始/玻璃主题切换保持原始整屏；美西螈恢复明显浮动；官网壁纸专区改用真实 Lively 动态壁纸实拍并新增壁纸展示页。包含 4.2.5 全部功能。"
+  "notes": "Aplish Launcher 4.2.7：修复跳过启动动画（点击/按键）后启动视频声音继续播放的问题；视频结束、加载失败或超时也会立即暂停并静音；启动层淡出时再次兜底静音。其余包含 4.2.6 去界面边缘收缩、真实动态壁纸官网等全部更新。"
 }

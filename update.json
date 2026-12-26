@@ -1,7 +1,7 @@
 {
   "version": "4.2.7",
   "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.7/Aplish-4.2.7-win64-full.zip",
-  "sha256": "28a7eb5965b58dda4d76aeda56c3cf9da1aafb6a21c8f9d52a41b5111c828b52",
-  "published": "2026-12-25",
-  "notes": "Aplish Launcher 4.2.7：修复跳过启动动画（点击/按键）后启动视频声音继续播放的问题；视频结束、加载失败或超时也会立即暂停并静音；启动层淡出时再次兜底静音。其余包含 4.2.6 去界面边缘收缩、真实动态壁纸官网等全部更新。"
+  "sha256": "7e4c9197a2a5f67c37a81a4ab60575cca76e4397c9e223d37e673d588c2565cd",
+  "published": "2026-12-26",
+  "notes": "Aplish Launcher 4.2.7 更新：跳过启动动画立即静音；自定义下载默认保存到 log\\downloads 并支持任意保存文件夹、完成后任务条自动收起；原始主题顶栏按钮还原；皮肤页新增披风上传/预览/移除；地图预览放大重做；修复存档图标加载并为缺少图标的存档提供默认图标；收起新闻标签改为全圆角悬浮胶囊；可执行文件版本信息修正为 4.2.7。"
 }

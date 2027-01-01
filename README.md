@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.2.8**
+**作者：Applefish** · 当前版本 **4.2.9**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.2.8-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.2.9-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,14 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.2.8 新内容
+## 4.2.9 新内容
+
+- **设置页**：切换分类复位滚动，不再上下跳；普通下拉恢复系统原生下拉。
+- **皮肤页**：3D/2D 开关去掉玻璃高亮重影；披风库（7 款内置）+ 网址下载，披风保存在数据目录 `capes/`（旧 `skins/capes` 自动迁移）。
+- **投影预览**：搜索结果可先预览再下载；本地导入自动预览；入口改名「投影与下载」。
+- **壁纸 / 按钮同步**：点击带模式的壁纸会刷新设置页，明暗按钮保持同步。
+- **反馈**：新增 GitHub Issue（自动预填）与 BBSMC 入口；保留邮件。
+- **应用内更新**：设置→更新直接下载约 10MB 增量包、SHA256 校验、重启并完成安装；只替换 resources/app；更新源 jsDelivr 兜底，GitHub 下载带镜像回退。
 
 - **原始主题彻底去玻璃**：侧栏、顶栏、面板、标签与提示条改为不透明纯色并关闭背景模糊；主题 / 布局 / 明暗按钮选中改为主题蓝。
 - **壁纸**：上传后选择深色 / 浅色并记住搭配，点击壁纸自动切换；编辑壁纸可改名与改模式；网络图片 / 网页壁纸先预览、可改地址再设置。
@@ -107,8 +114,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.2.8",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.8/Aplish-4.2.8-win64-full.zip",
+  "version": "4.2.9",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.9/Aplish-4.2.9-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

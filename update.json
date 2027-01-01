@@ -1,10 +1,10 @@
 {
-  "version": "4.3.1",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.1/Aplish-4.3.1-win64-full.zip",
-  "sha256": "82a587994d66337a8b05965d10c8f15f1492205806c51d0caa7766c0c734fb2f",
+  "version": "4.3.2",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.2/Aplish-4.3.2-win64-full.zip",
+  "sha256": "ba73e002fcdf642af13f47c21ecd2f8005b8d0a0ad0e04f10f07c1048a998bdd",
   "published": "2027-01-01",
-  "notes": "Aplish Launcher 4.3.1：修复微软正版登录——改用 Minecraft 官方登录窗口（不再显示 Prism Launcher），移除 Prism 公共 Client ID；修正「账户没有购买正版」误报，区分已购买未创建 Java 档案与无购买记录，并给出解决入口。",
-  "appUrl": "https://applefish20.github.io/updates/Aplish-4.3.1-app-update.zip",
-  "appSha256": "9bc3d5626cc3a17e41a89f41336d1b348381b237aad36440d8366444d38643ad",
-  "appSize": 10336179
+  "notes": "Aplish Launcher 4.3.2：修复设置左侧菜单切换时乱跑；应用内更新改为进度弹窗并在下载完成后自动重启安装；正版登录方式可选，可用自己注册的 Azure 应用让登录页显示 Aplish。",
+  "appUrl": "https://applefish20.github.io/updates/Aplish-4.3.2-app-update.zip",
+  "appSha256": "accdac230de898db90a7dbb377898615e72647ab62792bb96940d135ece185bd",
+  "appSize": 10338986
 }

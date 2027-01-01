@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.3.1**
+**作者：Applefish** · 当前版本 **4.3.2**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.3.1-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.3.2-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,11 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.3.1 新内容
+## 4.3.2 新内容
+
+- **设置菜单稳定**：先渲染内容再瞬间复位滚动（禁用 smooth），设置页关闭滚动锚定并固定 sticky 菜单图层；切到下载与网络 / 账户与登录 / 更新时左侧菜单不再乱跑。
+- **应用内更新弹窗**：显示下载进度条、百分比与字节数，校验 / 解压 / 安装 / 重启阶段提示；准备好后自动重启安装，无需再点一次按钮；用 `app:quit-for-update` 避免双实例。
+- **登录方式可选**：默认 Minecraft 官方登录（显示 Minecraft）；可在 设置 → 账户与登录 选择「自己的 Azure 应用」并填 Client ID；在 Azure 注册名为 Aplish 的应用并开启公共客户端流后，登录页会显示 Aplish。
 
 - **微软正版登录修复**：不再使用 Prism Launcher 的公共 Client ID；桌面版改用 Minecraft 官方登录窗口（显示 Sign in to Minecraft），成功后自动添加账户，刷新令牌走 login.live.com 端点。
 - **购买状态误报修复**：Minecraft 档案 404 时先重试，再查 entitlements 购买记录；区分「已买但未创建 Java 档案」与「没有 Java 购买记录 / 登错账号 / 只买基岩版」，并给出对应引导。
@@ -125,8 +129,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.3.1",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.1/Aplish-4.3.1-win64-full.zip",
+  "version": "4.3.2",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.2/Aplish-4.3.2-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

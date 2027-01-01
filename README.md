@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.2.9**
+**作者：Applefish** · 当前版本 **4.3.0**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.2.9-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.3.0-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,14 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.2.9 新内容
+## 4.3.0 新内容
+
+- **投影删除**：本地投影列表每行新增 ✕，确认后删除该投影文件（只删 schematics 里这一个文件）。
+- **MCS 蓝图站**：接入 mcschematic.top 公开接口，支持封面 / 版本信息 / 原站详情 / `.litematic` 下载与下载前预览。
+- **混合来源**：地图 / 投影默认合并所有来源，仍可用来源胶囊切换单个站点；可下载且有图片的条目优先。
+- **新版 Litematica 兼容**：支持 BlockStatePalette 与负尺寸，MCS 投影可正常解析预览。
+- **更接近 Shulkr 的投影 3D 查看**：加宽弹窗、约 600px 深蓝渐变舞台、阴影、等轴 / 俯视 / 正面视角按钮、自动旋转。
+- **种子地图内嵌修复**：Electron 下直接嵌入 MinecraftSearch，不再误跳外部浏览器；打开种子地图自动载入，可填种子 / 坐标 / 版本 / 维度后重载。
 
 - **设置页**：切换分类复位滚动，不再上下跳；普通下拉恢复系统原生下拉。
 - **皮肤页**：3D/2D 开关去掉玻璃高亮重影；披风库（7 款内置）+ 网址下载，披风保存在数据目录 `capes/`（旧 `skins/capes` 自动迁移）。
@@ -114,8 +121,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.2.9",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.9/Aplish-4.2.9-win64-full.zip",
+  "version": "4.3.0",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.0/Aplish-4.3.0-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

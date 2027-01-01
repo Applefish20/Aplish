@@ -1,10 +1,10 @@
 {
-  "version": "4.2.9",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.9/Aplish-4.2.9-win64-full.zip",
-  "sha256": "a4249d6a271673ad0ab9b85d2ff59c9004e167e2bf5ba50311f686d1f498afce",
+  "version": "4.3.0",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.0/Aplish-4.3.0-win64-full.zip",
+  "sha256": "94d9554f2788bf3beebb4fb570f32f63c371dfbc1d39619e863c1230dbfed097",
   "published": "2027-01-01",
-  "notes": "Aplish Launcher 4.2.9：修复设置分类切换上下跳、皮肤 3D/2D 开关重影、下拉改原生、明暗按钮同步；披风库 + 网址下载（保存在 capes/）；投影先预览再下载、本地导入自动预览；反馈直达 GitHub/BBSCOM；新增应用内增量更新下载→校验→重启安装。",
-  "appUrl": "https://applefish20.github.io/updates/Aplish-4.2.9-app-update.zip",
-  "appSha256": "eaa78bebb56818d5617f911e64f78d2bcc76a115818a29e95908cb0d1a4a0ed2",
-  "appSize": 10328387
+  "notes": "Aplish Launcher 4.3.0：本地投影支持 ✕ 删除；接入 MCS 蓝图站并兼容新版 .litematic；地图与投影默认混合所有来源、可下载且有图优先；投影可下载前预览，3D 观察舞台与视角升级；种子地图直接内嵌 MinecraftSearch。",
+  "appUrl": "https://applefish20.github.io/updates/Aplish-4.3.0-app-update.zip",
+  "appSha256": "df0be7507a07957b65745c1d5e2e8fd4690939ce6a8812407c83171a1d7d33ae",
+  "appSize": 10331172
 }

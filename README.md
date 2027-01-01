@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.2.7**
+**作者：Applefish** · 当前版本 **4.2.8**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.2.7-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.2.8-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,14 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.2.7 新内容
+## 4.2.8 新内容
+
+- **原始主题彻底去玻璃**：侧栏、顶栏、面板、标签与提示条改为不透明纯色并关闭背景模糊；主题 / 布局 / 明暗按钮选中改为主题蓝。
+- **壁纸**：上传后选择深色 / 浅色并记住搭配，点击壁纸自动切换；编辑壁纸可改名与改模式；网络图片 / 网页壁纸先预览、可改地址再设置。
+- **地图**：修复 Pixelmap 查看详情 404；新增 MCIMG、我的世界中文站来源与外链；支持加载更多。
+- **版本管理**：「启动游戏」改为「图标设置」，新增「投影预览」入口。
+- **赞助提醒**：每 50 次启动或约 30 天提醒一次，支持正版 / 爱发电 / 以后再说。
+- **音乐页**：移除 Mineradio 外部链接；浅色玻璃提示条对比度修复。
 
 - **修复启动视频跳过/关闭后的残留声音**：点击跳过、按键、播完、失败或超时都会立即暂停并静音视频；若不要启动视频，在启动动画里「清除视频」并保存。
 
@@ -100,8 +107,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.2.7",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.7/Aplish-4.2.7-win64-full.zip",
+  "version": "4.2.8",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.8/Aplish-4.2.8-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.3.2**
+**作者：Applefish** · 当前版本 **4.3.3**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.3.2-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.3.3-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.3.2 新内容
+## 4.3.3 新内容
 
 - **设置菜单稳定**：先渲染内容再瞬间复位滚动（禁用 smooth），设置页关闭滚动锚定并固定 sticky 菜单图层；切到下载与网络 / 账户与登录 / 更新时左侧菜单不再乱跑。
 - **应用内更新弹窗**：显示下载进度条、百分比与字节数，校验 / 解压 / 安装 / 重启阶段提示；准备好后自动重启安装，无需再点一次按钮；用 `app:quit-for-update` 避免双实例。
@@ -129,8 +129,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.3.2",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.2/Aplish-4.3.2-win64-full.zip",
+  "version": "4.3.3",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.3/Aplish-4.3.3-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

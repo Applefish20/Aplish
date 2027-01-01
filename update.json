@@ -1,10 +1,10 @@
 {
-  "version": "4.3.2",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.2/Aplish-4.3.2-win64-full.zip",
-  "sha256": "ba73e002fcdf642af13f47c21ecd2f8005b8d0a0ad0e04f10f07c1048a998bdd",
+  "version": "4.3.3",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.3/Aplish-4.3.3-win64-full.zip",
+  "sha256": "20f5ca0789990287346ae160cf206880b0ffa38f1259163525fd27c771fa1d4a",
   "published": "2027-01-01",
-  "notes": "Aplish Launcher 4.3.2：修复设置左侧菜单切换时乱跑；应用内更新改为进度弹窗并在下载完成后自动重启安装；正版登录方式可选，可用自己注册的 Azure 应用让登录页显示 Aplish。",
-  "appUrl": "https://applefish20.github.io/updates/Aplish-4.3.2-app-update.zip",
-  "appSha256": "accdac230de898db90a7dbb377898615e72647ab62792bb96940d135ece185bd",
-  "appSize": 10338986
+  "notes": "Aplish Launcher 4.3.3：说明 Azure 个人账号注册应用需先开通免费账户获取目录，并加入开通入口与一键切回 Minecraft 官方登录；微软登录窗口标题改为「登录 Aplish · 微软正版验证」。",
+  "appUrl": "https://applefish20.github.io/updates/Aplish-4.3.3-app-update.zip",
+  "appSha256": "49d5c66e437a09f4a0a1cc38837d0b7c292db4cf6012027f3fa167ce319b0844",
+  "appSize": 10339111
 }

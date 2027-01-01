@@ -1,6 +1,6 @@
 # Aplish Launcher
 
-**作者：Applefish** · 当前版本 **4.3.0**
+**作者：Applefish** · 当前版本 **4.3.1**
 
 一个面向 Windows 的《Minecraft: Java Edition》第三方启动器。  
 Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据保存在本机，提供「简洁」与「原始」两套界面布局。
@@ -38,7 +38,7 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ## 下载与运行
 
 1. 打开 [Releases](https://github.com/Applefish20/Aplish/releases)。
-2. 下载 `Aplish-4.3.0-win64-full.zip` 或 `.7z`。
+2. 下载 `Aplish-4.3.1-win64-full.zip` 或 `.7z`。
 3. 完整解压到一个普通文件夹，不要直接在压缩包预览里运行。
 4. 双击 `Aplish Launcher.exe`。
 5. Windows SmartScreen 提示时先核对来源，再选择「更多信息」→「仍要运行」。
@@ -48,7 +48,11 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 ---
 
 
-## 4.3.0 新内容
+## 4.3.1 新内容
+
+- **微软正版登录修复**：不再使用 Prism Launcher 的公共 Client ID；桌面版改用 Minecraft 官方登录窗口（显示 Sign in to Minecraft），成功后自动添加账户，刷新令牌走 login.live.com 端点。
+- **购买状态误报修复**：Minecraft 档案 404 时先重试，再查 entitlements 购买记录；区分「已买但未创建 Java 档案」与「没有 Java 购买记录 / 登错账号 / 只买基岩版」，并给出对应引导。
+- **错误弹窗**：显示本次登录微软账户邮箱（若有）与购买项，提供个人资料页、官方启动器下载与重新登录按钮。
 
 - **投影删除**：本地投影列表每行新增 ✕，确认后删除该投影文件（只删 schematics 里这一个文件）。
 - **MCS 蓝图站**：接入 mcschematic.top 公开接口，支持封面 / 版本信息 / 原站详情 / `.litematic` 下载与下载前预览。
@@ -121,8 +125,8 @@ Electron 桌面应用 + 本地 Node 服务 + 原生 HTML/CSS/ES Modules；数据
 
 ```json
 {
-  "version": "4.3.0",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.0/Aplish-4.3.0-win64-full.zip",
+  "version": "4.3.1",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.3.1/Aplish-4.3.1-win64-full.zip",
   "sha256": "64位十六进制SHA256",
   "published": "2026-12-18",
   "notes": "更新说明"

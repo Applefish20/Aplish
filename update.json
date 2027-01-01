@@ -1,7 +1,7 @@
 {
-  "version": "4.2.7",
-  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.7/Aplish-4.2.7-win64-full.zip",
-  "sha256": "7e4c9197a2a5f67c37a81a4ab60575cca76e4397c9e223d37e673d588c2565cd",
-  "published": "2026-12-26",
-  "notes": "Aplish Launcher 4.2.7 更新：跳过启动动画立即静音；自定义下载默认保存到 log\\downloads 并支持任意保存文件夹、完成后任务条自动收起；原始主题顶栏按钮还原；皮肤页新增披风上传/预览/移除；地图预览放大重做；修复存档图标加载并为缺少图标的存档提供默认图标；收起新闻标签改为全圆角悬浮胶囊；可执行文件版本信息修正为 4.2.7。"
+  "version": "4.2.8",
+  "url": "https://github.com/Applefish20/Aplish/releases/download/v4.2.8/Aplish-4.2.8-win64-full.zip",
+  "sha256": "73dc0f5b7167dd40f5e373995d88b717aaadef8bb6c9a3fc648ef97d4bfd82ad",
+  "published": "2027-01-01",
+  "notes": "Aplish Launcher 4.2.8：原始主题彻底去玻璃与选中态修复；壁纸上上传后选深/浅并记住搭配，编辑改名/改模式；网络图片与网页壁纸先预览再设置；地图接入更多来源并修复 Pixelmap 详情 404；版本管理改为图标设置并新增投影入口；赞助提醒每 50 次启动 / 30 天一次；移除 Mineradio 外链；浅色玻璃提示条对比度修复。"
 }
